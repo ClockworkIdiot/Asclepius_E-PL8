@@ -1,6 +1,6 @@
 # Asclepius
 
-An E-PL8 firmware mod for massively configurable creative control. Adjustable film simulation and looks, all in camera, for the Olympus PEN E-PL8 (firmware 1.1).
+A firmware mod for massively configurable creative control: adjustable film simulation and looks, all in camera, for the Olympus PEN E-PL8 (firmware 1.1).
 
 Pick a look, then finesse it as you shoot: H/S/L, colour, contrast, split toning, tone curves, channel swaps, grain and Pseudo-Halation. Every look keeps its own settings, and the camera's stock Picture Modes and Art Filters come along for the ride too. Support for your own looks is coming soon.
 
@@ -24,7 +24,7 @@ Asclepius is an unofficial, independent project. It is not affiliated with or en
 
 ### New film looks
 
-15 looks, listed after the stock Picture Modes, each with its own name and icon.
+15 looks, listed after the stock Picture Modes, each with its own name and a colour or B&W icon.
 
 **All the camera's own Picture Modes and Art Filters stay untouched.** The looks are added alongside them, so there is nothing to give up and nothing to choose between.
 
@@ -136,7 +136,7 @@ Check [Known issues](KNOWN-ISSUES.md) first, then open a GitHub issue. Please at
 
 ## Special thanks
 
-- **[om10mi-mods](https://github.com/Meghnus/om10mi-mods)** by Meghnus, a mod for the OM-D E-M10 (Mark I). Asclepius began as a port of it and follows its method for adding looks, although has since moved away from that approach and rebate from scratch. Base looks in the v0.1 release are fitted to the camera using Meghnus' E-M10 Mk1 fit model and tools. Future releases will use E-PL8 specific tooling.
+- **[om10mi-mods](https://github.com/Meghnus/om10mi-mods)** by Meghnus, a mod for the OM-D E-M10 (Mark I). Asclepius began as a port of it and still uses the same method for adding looks, but the code has been rebuilt from the ground up. My thanks still remain. Base looks in the v0.1 release are fitted to the camera using Meghnus' E-M10 Mk1 fit model and tools. Future releases will use E-PL8 specific tooling.
 - **The Caduceus projects**, the inspiration for the name and a reference for many features:
   - [Caduceus for E-P7](https://github.com/cakelesscoder/caduceus-ep7) by cakelesscoder
   - [Caduceus for OM-3](https://github.com/androidfanman/caduceus-om3) by androidfanman
