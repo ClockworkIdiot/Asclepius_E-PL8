@@ -1,8 +1,10 @@
 # Asclepius
 
-Film-style looks and in-camera effects for the **Olympus PEN E-PL8** (firmware **1.1**).
+firmware mod for mssively configurable creative control and adjustable film simulation and looks, all in camera, for the Olympus PEN E-PL8 (firmware 1.1).
 
-Asclepius adds new Picture Modes to the camera, each with its own name and settings, plus a 12-colour H/S/L Wheel, film grain, Pseudo-Halation and deeper tone controls.
+Pick a look, then finesse it as you shoot: H/S/L, colour, contrast, split toning, tone curves, channel swaps, grain and Pseudo-Halation. Every look keeps its own settings, and the camera's stock Picture Modes and Art Filters come along for the ride too. Support for your own looks is coming soon.
+
+Asclepius: kinda like Caduceus, but with fewer snakes.
 
 > **Not released yet.** This repository does not yet contain the build tool or any build files. Claude allowance go brrrrrrrrrrrr.
 
