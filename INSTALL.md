@@ -39,6 +39,8 @@ Download Asclepius from this page (**Code > Download ZIP**) and unzip it.
 - **macOS:** double-click `epl8-build.command`, then enter the firmware file's path.
 - **Linux:** run `./epl8-build.sh "<firmware file>"`.
 
+The build tool has only been tested on Windows. The macOS and Linux launchers are included but untested.
+
 Or, from a terminal in the Asclepius folder:
 
 ```
