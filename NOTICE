@@ -1,0 +1,46 @@
+Asclepius
+Copyright (C) 2026 ClockworkIdiot
+
+Licences
+--------
+* Code (epl8mods.py, lib/, tools/, the launchers, patch/caves_epl8.json) and documentation: GNU General Public License,
+  version 3 only (see LICENSE).
+* Film looks (looks/, patch/looks_default.json): Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+  (see LICENSE-LOOKS). The looks are separate data, read by the builder.
+* Sample photos (docs/images/samples/): snow and hummingbird, Copyright (C) 2026 ClockworkIdiot. Night street: StockSnap, CC0.
+
+om10mi-mods, by Meghnus
+-----------------------
+https://github.com/Meghnus/om10mi-mods
+* Asclepius began as a port of om10mi-mods and follows its method for adding looks. The code has since been rewritten. This was
+  not a clean room: the earlier code had been seen.
+* The looks were fitted to the camera with the om10mi-mods fit model (CC BY-NC-SA 4.0) and tools (Apache License 2.0). Neither is
+  included. The model's own references are listed in docs/NOTICE-om10mi-mods.txt, which is reproduced unchanged.
+* lib/matrix_range.py contains 18 measured camera matrix numbers published with om10mi-mods (Apache License 2.0, see
+  LICENSE-APACHE).
+
+Caduceus for the E-M5 Mark II, by yogihybo
+------------------------------------------
+https://github.com/yogihybo/Olympus-EM5ii-Firmware (Apache License 2.0), based on Caduceus for the PEN E-P7 by cakelesscoder,
+https://github.com/cakelesscoder/caduceus-ep7 (Apache License 2.0, Copyright 2026 cakelesscoder)
+* Film grain and Pseudo-Halation follow the method of this port. Taken over: the order of the steps, the settings of the camera's
+  picture-mixing stage that keep the colour under the grain, and two of the four grain strengths (tools/gen_caves_v27e.py,
+  gen_caves_v28a.py, gen_caves_v28b.py). Changes: written anew for the E-PL8, with two more strengths, grain types and a
+  highlights-only halation.
+
+Keeping settings across power-off
+---------------------------------
+The method follows olympus-firmware-notes by nsud-dev (https://github.com/nsud-dev/olympus-firmware-notes) and Caduceus for the OM-3
+by androidfanman (https://github.com/androidfanman/caduceus-om3). No code was copied.
+
+Camera firmware
+---------------
+The camera firmware is the property of OM Digital Solutions Corporation. No firmware file is included. Menu tables that have to be
+moved are only named by their place, and the builder takes them from the user's own file. Short runs of original bytes (20 at
+most) are included to check the input or as part of a changed row. A built firmware file contains the original firmware: do not
+share it.
+
+Trademarks
+----------
+Asclepius is unofficial. It is not made, endorsed or supported by OM Digital Solutions Corporation or Olympus. Camera and film names
+are trademarks of their owners and are used only to identify products or describe inspiration.

@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Asclepius does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check [Known issues](../blob/main/KNOWN-ISSUES.md) first.
+        **Do not attach firmware files** (`.BIN`); issues containing them will be removed.
+  - type: input
+    id: version
+    attributes:
+      label: Asclepius version
+      placeholder: v0.1
+    validations:
+      required: true
+  - type: input
+    id: hash
+    attributes:
+      label: SHA-256 of the file you flashed
+      description: The builder prints it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen
+      placeholder: |
+        1. Dial set to P, look: ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Dial position, look, lens and file type
+      placeholder: A, Warm Chrome, 14-42mm, RAW+JPEG
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options:
+        - Every time
+        - Sometimes
+        - Only seen once
+  - type: textarea
+    id: log
+    attributes:
+      label: Diagnostic log and photos
+      description: |
+        1. Set Diagnostic Log (Custom Menu J, Utility) to Basic.
+        2. Make the problem happen, then take a photo.
+        3. Copy EPL8LOG.DAT off the card BEFORE changing the log level, which clears it.
+        4. Zip it and drag it here. Sample photos can contain location and camera details; only share what you are happy to make public.
