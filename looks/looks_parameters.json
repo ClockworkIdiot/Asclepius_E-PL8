@@ -1,0 +1,617 @@
+{
+ "punch_mono": {
+  "why": "High contrast, old press-film feel: mild red filter, deep blacks, crisp but rolled-off highlights.",
+  "mix": [
+   [
+    0.5,
+    0.4,
+    0.1
+   ],
+   [
+    0.5,
+    0.4,
+    0.1
+   ],
+   [
+    0.5,
+    0.4,
+    0.1
+   ]
+  ],
+  "contrast": 7.0,
+  "pivot": 0.48,
+  "shoulder": 0.1,
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.0,
+  "name": "Punch Mono"
+ },
+ "sierra_mono": {
+  "why": "Full-range landscape B&W: dark red-filter sky, true black and clean white, open shadow texture, luminous highlights.",
+  "mix": [
+   [
+    0.62,
+    0.34,
+    0.04
+   ],
+   [
+    0.62,
+    0.34,
+    0.04
+   ],
+   [
+    0.62,
+    0.34,
+    0.04
+   ]
+  ],
+  "contrast": 5.0,
+  "pivot": 0.46,
+  "shoulder": 0.1,
+  "gamma_rgb": [
+   0.94,
+   0.94,
+   0.94
+  ],
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.0,
+  "name": "Sierra"
+ },
+ "ortho_mono": {
+  "why": "High contrast, early blue-green-sensitive film: reds render dark, blue sky pale, foliage light and textured, hard tonality, soft roll-off.",
+  "mix": [
+   [
+    0.05,
+    0.5,
+    0.45
+   ],
+   [
+    0.05,
+    0.5,
+    0.45
+   ],
+   [
+    0.05,
+    0.5,
+    0.45
+   ]
+  ],
+  "contrast": 6.9,
+  "pivot": 0.5,
+  "shoulder": 0.18,
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.0,
+  "name": "Ortho Mono"
+ },
+ "classic_mono": {
+  "why": "Medium contrast, classic panchromatic documentary film: balanced mix, firm midtones, gentle shoulder.",
+  "mix": [
+   [
+    0.3,
+    0.55,
+    0.15
+   ],
+   [
+    0.3,
+    0.55,
+    0.15
+   ],
+   [
+    0.3,
+    0.55,
+    0.15
+   ]
+  ],
+  "contrast": 3.8,
+  "pivot": 0.5,
+  "shoulder": 0.18,
+  "black": 0.004,
+  "white": 0.995,
+  "sat": 1.0,
+  "name": "Classic Mono"
+ },
+ "faded_mono": {
+  "why": "Medium contrast with lifted blacks: aged-print matte shadows (lift kept at 0.038, under the 0.04 limit from camera tests).",
+  "mix": [
+   [
+    0.32,
+    0.54,
+    0.14
+   ],
+   [
+    0.32,
+    0.54,
+    0.14
+   ],
+   [
+    0.32,
+    0.54,
+    0.14
+   ]
+  ],
+  "contrast": 3.3,
+  "pivot": 0.52,
+  "shoulder": 0.24,
+  "black": 0.038,
+  "white": 0.96,
+  "sat": 1.0,
+  "name": "Faded Mono"
+ },
+ "tintype": {
+  "why": "Tintype: wet-plate on blackened iron. Blue-green sensitive (reds go black), milky low-range tonality, veiled highlights that never reach paper white. Neutral grey; toned in camera.",
+  "mix": [
+   [
+    0.04,
+    0.32,
+    0.64
+   ],
+   [
+    0.04,
+    0.32,
+    0.64
+   ],
+   [
+    0.04,
+    0.32,
+    0.64
+   ]
+  ],
+  "contrast": 3.8,
+  "pivot": 0.5,
+  "shoulder": 0.3,
+  "gamma_rgb": [
+   1.06,
+   1.06,
+   1.06
+  ],
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.0,
+  "lift_rgb": [
+   0.023,
+   0.023,
+   0.023
+  ],
+  "ceil_rgb": [
+   0.912,
+   0.912,
+   0.912
+  ],
+  "shadow_tint": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "high_tint": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "name": "Tintype"
+ },
+ "daguerreotype": {
+  "why": "Daguerreotype: silvered-plate look. Almost blue-only sensitivity, delicate smooth tonal scale, silver midtones and highlights. Neutral grey; toned in camera.",
+  "mix": [
+   [
+    0.0,
+    0.25,
+    0.75
+   ],
+   [
+    0.0,
+    0.25,
+    0.75
+   ],
+   [
+    0.0,
+    0.25,
+    0.75
+   ]
+  ],
+  "contrast": 2.9,
+  "pivot": 0.5,
+  "shoulder": 0.2,
+  "gamma_rgb": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.0,
+  "lift_rgb": [
+   0.01,
+   0.01,
+   0.01
+  ],
+  "ceil_rgb": [
+   0.977,
+   0.977,
+   0.977
+  ],
+  "shadow_tint": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "high_tint": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "name": "Daguerreotype"
+ },
+ "cool_slide": {
+  "why": "Poppy, well saturated transparency feel: firm contrast, balanced colour (yellows and oranges held back, greens, blues and reds lifted), cool shadows. Strong but not extreme.",
+  "mix": [
+   [
+    1.015,
+    -0.012,
+    -0.003
+   ],
+   [
+    -0.012,
+    1.025,
+    -0.012
+   ],
+   [
+    -0.005,
+    -0.005,
+    1.012
+   ]
+  ],
+  "contrast": 4.4,
+  "pivot": 0.47,
+  "shoulder": 0.08,
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.18,
+  "vibrance": 0.06,
+  "hue_sat": [
+   [
+    40,
+    30,
+    -0.2
+   ],
+   [
+    125,
+    35,
+    0.1
+   ],
+   [
+    235,
+    30,
+    -0.1
+   ],
+   [
+    350,
+    25,
+    0.06
+   ]
+  ],
+  "shadow_tint": [
+   -0.008,
+   0.0,
+   0.014
+  ],
+  "name": "Cool Slide"
+ },
+ "warm_chrome": {
+  "why": "Earthy, muted colour with warm midtones and a harder curve, like a worn travel photo.",
+  "mix": [
+   [
+    1.04,
+    0.0,
+    -0.04
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.03,
+    0.0,
+    1.03
+   ]
+  ],
+  "contrast": 4.2,
+  "pivot": 0.5,
+  "shoulder": 0.18,
+  "black": 0.01,
+  "white": 0.985,
+  "sat": 0.8,
+  "gamma_rgb": [
+   0.97,
+   1.0,
+   1.04
+  ],
+  "shadow_tint": [
+   0.01,
+   0.004,
+   -0.01
+  ],
+  "high_tint": [
+   0.03,
+   0.014,
+   -0.03
+  ],
+  "name": "Warm Chrome"
+ },
+ "neon_night": {
+  "why": "Neon-lit street pop: deep blacks with blue-violet shadows, hot magenta/cyan/orange lights pushed hard, bright lights kept bright.",
+  "mix": [
+   [
+    1.02,
+    0.0,
+    -0.02
+   ],
+   [
+    -0.02,
+    1.02,
+    0.0
+   ],
+   [
+    -0.02,
+    0.0,
+    1.02
+   ]
+  ],
+  "contrast": 5.4,
+  "pivot": 0.4,
+  "shoulder": 0.06,
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.42,
+  "hue_sat": [
+   [
+    300,
+    35,
+    0.35
+   ],
+   [
+    190,
+    35,
+    0.3
+   ],
+   [
+    28,
+    25,
+    0.2
+   ],
+   [
+    330,
+    25,
+    0.2
+   ]
+  ],
+  "shadow_tint": [
+   0.012,
+   -0.01,
+   0.04
+  ],
+  "high_tint": [
+   0.01,
+   0.0,
+   0.01
+  ],
+  "name": "Neon Night"
+ },
+ "instant_photo": {
+  "why": "Old instant-print feel, a touch crisper: soft milky shadows, gently warm cream highlights, faintly cool fade, half a stop under.",
+  "mix": [
+   [
+    1.0,
+    0.03,
+    -0.03
+   ],
+   [
+    0.0,
+    0.98,
+    0.02
+   ],
+   [
+    0.02,
+    0.03,
+    0.95
+   ]
+  ],
+  "exposure_ev": -0.5,
+  "contrast": 2.9,
+  "pivot": 0.52,
+  "shoulder": 0.18,
+  "black": 0.0,
+  "white": 0.97,
+  "sat": 0.84,
+  "lift_rgb": [
+   0.024,
+   0.028,
+   0.044
+  ],
+  "ceil_rgb": [
+   0.985,
+   0.97,
+   0.93
+  ],
+  "shadow_tint": [
+   -0.004,
+   0.01,
+   0.016
+  ],
+  "high_tint": [
+   0.034,
+   0.024,
+   -0.014
+  ],
+  "name": "Instant"
+ },
+ "expired_film": {
+  "why": "Heavily expired colour negative: flat, drained colour, strong magenta fog in the shadows, orange highlights, crushed blue mids, heavy channel bleed, half a stop under.",
+  "mix": [
+   [
+    1.0,
+    0.07,
+    -0.07
+   ],
+   [
+    0.05,
+    0.92,
+    0.03
+   ],
+   [
+    0.0,
+    0.08,
+    0.92
+   ]
+  ],
+  "exposure_ev": -0.5,
+  "contrast": 2.0,
+  "pivot": 0.5,
+  "shoulder": 0.2,
+  "black": 0.0,
+  "white": 0.975,
+  "sat": 0.62,
+  "gamma_rgb": [
+   0.92,
+   1.0,
+   1.18
+  ],
+  "lift_rgb": [
+   0.05,
+   0.036,
+   0.046
+  ],
+  "ceil_rgb": [
+   0.99,
+   0.955,
+   0.88
+  ],
+  "shadow_tint": [
+   0.032,
+   -0.02,
+   0.02
+  ],
+  "high_tint": [
+   0.065,
+   0.026,
+   -0.065
+  ],
+  "name": "Expired"
+ },
+ "soft_portrait": {
+  "why": "Low-contrast pastel colour that is kind to skin: reduced saturation, warm highlights.",
+  "mix": [
+   [
+    1.02,
+    0.03,
+    -0.05
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.02,
+    0.98
+   ]
+  ],
+  "contrast": 1.9,
+  "pivot": 0.52,
+  "shoulder": 0.22,
+  "black": 0.02,
+  "white": 0.985,
+  "sat": 0.88,
+  "vibrance": 0.06,
+  "high_tint": [
+   0.018,
+   0.008,
+   -0.01
+  ],
+  "name": "Soft Portrait"
+ },
+ "cross_process": {
+  "why": "Cross-processed slide: teal-cyan shadows, yellow-green highlights, hard curve, strong saturation, per-channel contrast mismatch.",
+  "mix": [
+   [
+    1.02,
+    0.0,
+    -0.02
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.02,
+    0.04,
+    0.98
+   ]
+  ],
+  "contrast": 5.4,
+  "pivot": 0.46,
+  "shoulder": 0.06,
+  "black": 0.0,
+  "white": 1.0,
+  "sat": 1.26,
+  "vibrance": 0.06,
+  "gamma_rgb": [
+   1.16,
+   0.92,
+   1.08
+  ],
+  "shadow_tint": [
+   -0.03,
+   0.014,
+   0.032
+  ],
+  "high_tint": [
+   0.018,
+   0.046,
+   -0.048
+  ],
+  "name": "Cross Process"
+ },
+ "golden_hour": {
+  "why": "Warm, glowing late-light colour: orange-cream highlights (no green drift), gently cooled shadows, soft contrast.",
+  "mix": [
+   [
+    1.09,
+    0.0,
+    -0.09
+   ],
+   [
+    0.0,
+    0.99,
+    -0.05
+   ],
+   [
+    -0.05,
+    -0.02,
+    0.99
+   ]
+  ],
+  "contrast": 3.0,
+  "pivot": 0.5,
+  "shoulder": 0.18,
+  "black": 0.008,
+  "white": 0.99,
+  "sat": 1.1,
+  "vibrance": 0.1,
+  "shadow_tint": [
+   -0.008,
+   0.0,
+   0.014
+  ],
+  "high_tint": [
+   0.054,
+   0.014,
+   -0.05
+  ],
+  "name": "Golden Hour"
+ }
+}

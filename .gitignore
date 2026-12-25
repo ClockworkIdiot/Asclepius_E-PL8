@@ -1,0 +1,7 @@
+# Never commit firmware: built files contain the original firmware
+*.BIN
+*.bin
+*.zip
+out/
+__pycache__/
+*.pyc

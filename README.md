@@ -6,8 +6,6 @@ Pick a look, then finesse it as you shoot: H/S/L, colour, contrast, split toning
 
 Asclepius: kinda like Caduceus, but with fewer snakes.
 
-> **Not released yet.** This repository does not yet contain the build tool or any build files. Claude allowance go brrrrrrrrrrrr.
-
 > **Warning.** Flashing modified firmware can brick your camera. Asclepius has been tested on one camera, and recovery from a bad modified firmware on the E-PL8 has not been proven. Use it entirely at your own risk.
 
 Asclepius is an unofficial, independent project. It is not affiliated with or endorsed by OM Digital Solutions or Olympus. No camera firmware is distributed here: you will need your own copy of the official v1.1 file.

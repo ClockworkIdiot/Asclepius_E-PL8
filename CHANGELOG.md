@@ -1,6 +1,6 @@
 # Release notes
 
-## v0.1 (date TBC)
+## v0.1 (25 December 2026)
 
 The first public release, for the Olympus PEN E-PL8 with firmware 1.1.
 

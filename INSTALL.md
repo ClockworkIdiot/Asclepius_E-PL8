@@ -57,7 +57,7 @@ You get two files, both called `E1269999.BIN`:
 The builder prints each file's SHA-256. For v0.1 with the standard looks, the Asclepius file must be:
 
 ```
-TBC (set after the final build)
+d27cf9da189e5d2fe25df524bf22e1025e049dfb1025646179b11b6b02f58d52
 ```
 
 If it is different, **do not flash it**.
