@@ -24,7 +24,7 @@ Asclepius is an unofficial, independent project. It is not affiliated with or en
 
 ### New film looks
 
-15 looks, listed after the stock Picture Modes, each with its own name and a colour or B&W icon.
+15 looks, listed after the stock Picture Modes, each with its own name and a colour or B&W identifier.
 
 **All the camera's own Picture Modes and Art Filters stay untouched.** The looks are added alongside them, so there is nothing to give up and nothing to choose between.
 
