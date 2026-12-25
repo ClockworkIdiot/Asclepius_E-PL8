@@ -19,6 +19,7 @@ Asclepius is an unofficial, independent project. It is not affiliated with or en
 - [Release notes](docs/CHANGELOG.md)
 - [Sample photos](docs/SAMPLES.md) of all 15 looks
 - [Known issues](docs/KNOWN-ISSUES.md)
+- [Camera test record](docs/TESTING.md)
 
 ## Features
 
