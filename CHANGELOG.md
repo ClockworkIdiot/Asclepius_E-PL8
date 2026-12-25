@@ -22,4 +22,6 @@ Custom looks and a web build page. Both are planned.
 
 ### Before you install
 
-This is an early release, tested on one camera. Read the [disclaimer](DISCLAIMER.md) and [known issues](KNOWN-ISSUES.md), then follow the [install guide](INSTALL.md).
+This is an early release. **Tested on one camera, by one person.** Best efforts have been made to find bugs, but some may remain. Please report any you find in the [repository issues](https://github.com/ClockworkIdiot/Asclepius_E-PL8/issues).
+
+Read the [disclaimer](DISCLAIMER.md) and [known issues](KNOWN-ISSUES.md), then follow the [install guide](INSTALL.md).

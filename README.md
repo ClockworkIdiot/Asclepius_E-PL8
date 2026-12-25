@@ -6,7 +6,9 @@ Pick a look, then finesse it as you shoot: H/S/L, colour, contrast, split toning
 
 Asclepius: kinda like Caduceus, but with fewer snakes.
 
-> **Warning.** Flashing modified firmware can brick your camera. Asclepius has been tested on one camera, and recovery from a bad modified firmware on the E-PL8 has not been proven. Use it entirely at your own risk.
+> **Warning.** Flashing modified firmware can brick your camera, and recovery from a bad modified firmware on the E-PL8 has not been proven. Use it entirely at your own risk.
+>
+> **Tested on one camera, by one person.** Best efforts have been made to find bugs, but some may remain. Please report any you find in the [repository issues](https://github.com/ClockworkIdiot/Asclepius_E-PL8/issues).
 
 Asclepius is an unofficial, independent project. It is not affiliated with or endorsed by OM Digital Solutions or Olympus. No camera firmware is distributed here: you will need your own copy of the official v1.1 file.
 
