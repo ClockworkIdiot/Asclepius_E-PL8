@@ -3,9 +3,9 @@ Copyright (C) 2026 ClockworkIdiot
 
 Licences
 --------
-* Code (FW Builder/: epl8mods.py, lib/, tools/, the launchers, patch/caves_epl8.json) and documentation: GNU General Public License,
+* Code (FW_Builder/: epl8mods.py, lib/, tools/, the launchers, patch/caves_epl8.json) and documentation: GNU General Public License,
   version 3 only (see LICENSE).
-* Film looks (FW Builder/looks/, FW Builder/patch/looks_default.json): Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+* Film looks (FW_Builder/looks/, FW_Builder/patch/looks_default.json): Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
   (see LICENSE-LOOKS). The looks are separate data, read by the builder.
 * Sample photos (docs/images/samples/): snow and hummingbird, Copyright (C) 2026 ClockworkIdiot. Night street: StockSnap, CC0.
 
@@ -16,7 +16,7 @@ https://github.com/Meghnus/om10mi-mods
   not a clean room: the earlier code had been seen.
 * The looks were fitted to the camera with the om10mi-mods fit model (CC BY-NC-SA 4.0) and tools (Apache License 2.0). Neither is
   included. The model's own references are listed in docs/NOTICE-om10mi-mods.txt, which is reproduced unchanged.
-* FW Builder/lib/matrix_range.py contains 18 measured camera matrix numbers published with om10mi-mods (Apache License 2.0, see
+* FW_Builder/lib/matrix_range.py contains 18 measured camera matrix numbers published with om10mi-mods (Apache License 2.0, see
   LICENSE-APACHE).
 
 Caduceus for the E-M5 Mark II, by yogihybo
@@ -24,7 +24,7 @@ Caduceus for the E-M5 Mark II, by yogihybo
 https://github.com/yogihybo/Olympus-EM5ii-Firmware (Apache License 2.0), based on Caduceus for the PEN E-P7 by cakelesscoder,
 https://github.com/cakelesscoder/caduceus-ep7 (Apache License 2.0, Copyright 2026 cakelesscoder)
 * Film grain and Pseudo-Halation follow the method of this port. Taken over: the order of the steps, the settings of the camera's
-  picture-mixing stage that keep the colour under the grain, and two of the four grain strengths (FW Builder/tools/gen_caves_v27e.py,
+  picture-mixing stage that keep the colour under the grain, and two of the four grain strengths (FW_Builder/tools/gen_caves_v27e.py,
   gen_caves_v28a.py, gen_caves_v28b.py). Changes: written anew for the E-PL8, with two more strengths, grain types and a
   highlights-only halation.
 
