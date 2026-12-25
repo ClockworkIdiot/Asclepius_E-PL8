@@ -32,6 +32,7 @@ d27cf9da189e5d2fe25df524bf22e1025e049dfb1025646179b11b6b02f58d52
 - Film grain and Pseudo-Halation.
 - The H/S/L Wheel assigned to a button.
 - Video.
+- The option to reset look settings when flashing.
 - Flashing back to the stock firmware.
 
 ### Seen in the logs
@@ -79,6 +80,7 @@ release, so treat this as history rather than a test of v0.1.
 ### Flashing and the log
 
 - Many card flashes from one development build to another.
+- The option to reset look settings when flashing, on a build made before the tint and H/S/L settings were added.
 - The diagnostic log carried on after a failed write to the card.
 
 Going back to the stock firmware from a modified build is not recorded as tested.

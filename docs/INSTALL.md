@@ -60,7 +60,32 @@ The builder prints each file's SHA-256. For v0.1 with the standard looks, the As
 d27cf9da189e5d2fe25df524bf22e1025e049dfb1025646179b11b6b02f58d52
 ```
 
-If it is different, **do not flash it**.
+If it is different, **do not flash it**. (A build made with the reset option below has its own SHA-256.)
+
+### Optional: reset all look settings
+
+By default, flashing keeps the settings already saved in the camera. To start again from the defaults instead, build with
+`--reset-looks-on-flash yes`. This is only needed if a clean start is wanted; a first installation does not need it.
+
+The launchers do not take this option, so use a terminal in the **FW_Builder** folder:
+
+```
+python epl8mods.py "<firmware file>" out --reset-looks-on-flash yes
+```
+
+For v0.1 with the standard looks, this file's SHA-256 must be:
+
+```
+415517b3ab530fcd986141cdc20bf19db2d7020b6d5ed8b37d16c9d41f7001bf
+```
+
+- **What is reset:** every look's settings, including H/S/L colours, tints and other tone settings, toning and filter
+  strengths, grain and Pseudo-Halation. **The stock picture modes are reset too:** Vivid, Natural, Muted, Portrait and
+  Monotone go back to their default settings. None of this can be undone.
+- **To finish the reset:** after flashing, switch on, set the dial to **P**, **A**, **S** or **M** and select a Picture Mode
+  once (the one already in use will do).
+- It happens once. Flashing the same file again does not reset again.
+- The reset option was tried on an earlier development build, not on v0.1.
 
 ## 3. Make the restore card first
 

@@ -5,7 +5,7 @@
 - Per-look settings are kept in P, A, S and M. Toning and filter strength changes made in the ART position are not kept.
 - A Myset applies the values it was saved with to the look. If a different look occupied that slot when you saved it, the old look's values are applied.
 - If a later version changes the look in a slot, that slot's settings are reset.
-- The camera's own Reset does not clear H/S/L colours, highlight and shadow settings, or toning and filter strengths. Hold OK in the wheel to reset a look's colours.
+- The camera's own Reset does not clear H/S/L colours, highlight and shadow settings, or toning and filter strengths. Hold OK in the wheel to reset a look's colours. To reset everything, see [the reset option](INSTALL.md#optional-reset-all-look-settings).
 - Settings are saved at a normal switch-off. Changes are lost if the battery runs out or is pulled.
 - While a Monotone look has a split tint, its Monochrome Color setting is ignored.
 - Toning and filter strength have no control on the full-screen menus, and Art Filters keep the stock strength.
