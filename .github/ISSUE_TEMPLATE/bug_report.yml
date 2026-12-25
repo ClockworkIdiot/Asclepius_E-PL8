@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check [Known issues](../blob/main/KNOWN-ISSUES.md) first.
+        Please check [Known issues](../blob/main/docs/KNOWN-ISSUES.md) first.
         **Do not attach firmware files** (`.BIN`); issues containing them will be removed.
   - type: input
     id: version

@@ -7,7 +7,7 @@
 - It has been tested on **one camera, by one person**. Best efforts have been made to find bugs, but some may remain. Please report any you find in the [repository issues](https://github.com/ClockworkIdiot/Asclepius_E-PL8/issues).
 - Recovery from a bad modified firmware has not been proven.
 - Flashing it is likely to affect your warranty and may affect whether a repairer will take the camera.
-- It comes with **no warranty of any kind**. You use it entirely at your own risk. See sections 15 and 16 of the [licence](LICENSE).
+- It comes with **no warranty of any kind**. You use it entirely at your own risk. See sections 15 and 16 of the [licence](../LICENSE).
 - Do not use it for work you cannot afford to lose. Test it before relying on it.
 
 If you are not comfortable with any of this, do not flash it.

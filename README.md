@@ -14,11 +14,11 @@ Asclepius is an unofficial, independent project. It is not affiliated with or en
 
 ## Guides
 
-- [Disclaimer and first-flash checklist](DISCLAIMER.md): read this first.
-- [Install guide](INSTALL.md): build, flash and go back to the stock firmware.
-- [Release notes](CHANGELOG.md)
+- [Disclaimer and first-flash checklist](docs/DISCLAIMER.md): read this first.
+- [Install guide](docs/INSTALL.md): build, flash and go back to the stock firmware.
+- [Release notes](docs/CHANGELOG.md)
 - [Sample photos](docs/SAMPLES.md) of all 15 looks
-- [Known issues](KNOWN-ISSUES.md)
+- [Known issues](docs/KNOWN-ISSUES.md)
 
 ## Features
 
@@ -123,11 +123,11 @@ Grain and halation apply to stills only.
 
 ## Known issues
 
-See [Known issues](KNOWN-ISSUES.md).
+See [Known issues](docs/KNOWN-ISSUES.md).
 
 ## Reporting problems
 
-Check [Known issues](KNOWN-ISSUES.md) first, then open a GitHub issue. Please attach a diagnostic log:
+Check [Known issues](docs/KNOWN-ISSUES.md) first, then open a GitHub issue. Please attach a diagnostic log:
 
 1. Set **Diagnostic Log** (Custom Menu J, Utility) to **Basic**.
 2. Make the problem happen, then take a photo so the log is written to the card.

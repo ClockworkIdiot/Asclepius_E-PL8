@@ -33,7 +33,7 @@ Check the version your camera shows. If it is older than 1.1, update it with the
 
 ## 2. Build
 
-Download Asclepius from this page (**Code > Download ZIP**) and unzip it.
+Download Asclepius from this page (**Code > Download ZIP**) and unzip it. Everything needed to build is in the **FW Builder** folder.
 
 - **Windows:** drag the firmware file onto `epl8-build.bat`.
 - **macOS:** double-click `epl8-build.command`, then enter the firmware file's path.
@@ -41,13 +41,13 @@ Download Asclepius from this page (**Code > Download ZIP**) and unzip it.
 
 The build tool has only been tested on Windows. The macOS and Linux launchers are included but untested.
 
-Or, from a terminal in the Asclepius folder:
+Or, from a terminal in the **FW Builder** folder:
 
 ```
 python epl8mods.py "<firmware file>" out
 ```
 
-You get two files, both called `E1269999.BIN`:
+You get two files, in the `out` folder inside **FW Builder**, both called `E1269999.BIN`:
 
 | File | What it is |
 |---|---|
@@ -90,7 +90,7 @@ If the camera starts normally at step 3, it did not accept the file. Check the f
 
 ## If something goes wrong
 
-- **The camera behaves oddly:** go back using the RESTORE card, then [report it](README.md#reporting-problems).
+- **The camera behaves oddly:** go back using the RESTORE card, then [report it](../README.md#reporting-problems).
 - **The camera does not start normally:** try the RESTORE card with the hold-OK method. Recovery from a bad modified firmware has **not been proven** on the E-PL8.
 - **Writing was interrupted:** try the RESTORE card. Recovery is not guaranteed.
 
