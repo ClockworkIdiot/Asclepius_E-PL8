@@ -1,6 +1,6 @@
 # Asclepius
 
-firmware mod for mssively configurable creative control and adjustable film simulation and looks, all in camera, for the Olympus PEN E-PL8 (firmware 1.1).
+An E-PL8 firmware mod for massively configurable creative control. Adjustable film simulation and looks, all in camera, for the Olympus PEN E-PL8 (firmware 1.1).
 
 Pick a look, then finesse it as you shoot: H/S/L, colour, contrast, split toning, tone curves, channel swaps, grain and Pseudo-Halation. Every look keeps its own settings, and the camera's stock Picture Modes and Art Filters come along for the ride too. Support for your own looks is coming soon.
 
