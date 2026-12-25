@@ -136,7 +136,7 @@ Check [Known issues](KNOWN-ISSUES.md) first, then open a GitHub issue. Please at
 
 ## Special thanks
 
-- **[om10mi-mods](https://github.com/Meghnus/om10mi-mods)** by Meghnus, a mod for the OM-D E-M10 (Mark I). Asclepius began as a port of it and follows its method for adding looks. The look engine has since been rewritten. Base looks in the v0.1 release are fitted to the camera using Meghnus' E-M10 Mk1 fit model and tools. Future releases will use E-PL8 specific tooling.
+- **[om10mi-mods](https://github.com/Meghnus/om10mi-mods)** by Meghnus, a mod for the OM-D E-M10 (Mark I). Asclepius began as a port of it and follows its method for adding looks, although has since moved away from that approach and rebate from scratch. Base looks in the v0.1 release are fitted to the camera using Meghnus' E-M10 Mk1 fit model and tools. Future releases will use E-PL8 specific tooling.
 - **The Caduceus projects**, the inspiration for the name and a reference for many features:
   - [Caduceus for E-P7](https://github.com/cakelesscoder/caduceus-ep7) by cakelesscoder
   - [Caduceus for OM-3](https://github.com/androidfanman/caduceus-om3) by androidfanman
