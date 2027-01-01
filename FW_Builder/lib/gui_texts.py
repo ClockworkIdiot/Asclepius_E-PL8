@@ -46,12 +46,17 @@ def _text_at(p1, at, end):
     return p1[at:stop].decode("utf-16-le", "surrogatepass")
 
 
-def texts(p1, language):
-    """All texts of a language (1 to 34; 8 = English) as a list by text number: (file offset in P1, text)"""
+def text_table(p1, language):
+    """Where a language (1 to 34; 8 = English) keeps its texts, by text number: (file offset of its pointer in P1, file offset of the text)"""
     if not 1 <= language <= LANGUAGES: raise TextError("language %r" % (language,))
     start, end = _section(p1, language)
     words = struct.unpack_from("<%dI" % ((end - start) // 4), p1, start)
     first, count = _pointer_table(words)
     if count < 1000: raise TextError("no text table in language section %d" % language)
-    places = [start + pointer - TEXT_BASE for pointer in words[first:first + count]]
-    return [(at, _text_at(p1, at, end)) for at in places]
+    return [(start + 4 * k, start + words[k] - TEXT_BASE) for k in range(first, first + count)]
+
+
+def texts(p1, language):
+    """All texts of a language as a list by text number: (file offset in P1, text)"""
+    end = _section(p1, language)[1]
+    return [(at, _text_at(p1, at, end)) for _, at in text_table(p1, language)]

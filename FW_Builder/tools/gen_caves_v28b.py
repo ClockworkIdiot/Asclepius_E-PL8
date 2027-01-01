@@ -248,7 +248,7 @@ def main(out_name="caves_epl8_v28b.json", tag="v28b"):
     cv["film_grain"] = dict(ref["film_grain"], gain=W.GAIN, labels=lab)
     cv["halation"] = {"doc": "104/107", "row": {"item": hex(HAL_ITEM), "label": HAL_LABEL, "pages": list(V.PAGES)},
                       "per_mode": {"block": hex(PB4), "magic": hex(MAGIC4), "index": "GUI picture-mode value", "view": hex(VIEW)},
-                      "weights": W.HW, "tint_eighths_cb_cr": W.TINT, "rows": [[hex(x) for x in r] for r in W.hal_rows()]}
+                      "weights": W.HW, "rows": [[hex(x) for x in r] for r in W.hal_rows()]}
     wtxt = "" if tag == "v28b" else ", weights %s" % (tuple(W.HW),)
     cv["edits"] = ref["edits"] + ["%s halation row per picture mode%s: GRAIN block %d B; LUI %d B" % (tag, wtxt, len(code), len(blob))]
     out = os.path.join(HERE, "dev", "caves", out_name)

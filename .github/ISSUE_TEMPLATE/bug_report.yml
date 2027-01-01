@@ -11,14 +11,23 @@ body:
     id: version
     attributes:
       label: Asclepius version
-      placeholder: v0.1
+      placeholder: v0.2
+    validations:
+      required: true
+  - type: dropdown
+    id: builder
+    attributes:
+      label: How did you build the file?
+      options:
+        - Web builder
+        - Command line
     validations:
       required: true
   - type: input
     id: hash
     attributes:
       label: SHA-256 of the file you flashed
-      description: The builder prints it.
+      description: The command-line builder prints it. The web builder shows it, and puts it in HOW-TO.txt.
   - type: textarea
     id: what
     attributes:
@@ -55,4 +64,5 @@ body:
         1. Set Diagnostic Log (Custom Menu J, Utility) to Basic.
         2. Make the problem happen, then take a photo.
         3. Copy EPL8LOG.DAT off the card BEFORE changing the log level, which clears it.
+        To read it yourself: https://clockworkidiot.github.io/Asclepius_GUI/log.html
         4. Zip it and drag it here. Sample photos can contain location and camera details; only share what you are happy to make public.

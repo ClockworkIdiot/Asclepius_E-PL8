@@ -25,3 +25,4 @@ If you are not comfortable with any of this, do not flash it.
 ## If switching back to stock firmware
 
 - [ ] No button is set to **H/S/L Wheel**.
+- [ ] The drive mode is not **Silent**.

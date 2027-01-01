@@ -44,6 +44,11 @@ def _lengthen(runs, extra):
         yield colour, run - cut
 
 
+def needs(pixels, width):
+    """bytes of the shortest stream"""
+    return _length(len(_runs(pixels, width)))
+
+
 def pack(pixels, width, height, room):
     """-> (exactly `room` bytes, bytes used by the stream). What cannot be filled with tokens stays zero at the end."""
     if len(pixels) != width * height: raise PictureError("%d pixels for a %d x %d picture" % (len(pixels), width, height))

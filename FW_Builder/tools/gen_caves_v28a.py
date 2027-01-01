@@ -3,7 +3,7 @@
 # Copyright (C) 2026 ClockworkIdiot
 """v28a = v27e + HALATION test build (doc 104; build-time level per picture mode, no menu row yet).
 
-Route (the E-M5 II Caduceus port's camera-tested bloom / red halation, mapped to the E-PL8 here and in doc 104):
+Route (the method was learnt from the E-M5 II Caduceus port's bloom and halation; the E-PL8's places are in doc 104):
 - A still of a picture mode with a halation level is promoted into the art pipeline exactly like a grain still (GA), and
   its job flag word (job+16) gets bit 0x80, the Soft Focus art filter's own flag (art dispatch key 1, 0x7ddbf3f6). The
   stock thumbnail guard (0x7ddbf47c) still clears it on small jobs. With 0x80 set, the composable work-list section
@@ -14,8 +14,8 @@ Route (the E-M5 II Caduceus port's camera-tested bloom / red halation, mapped to
 - Combiner setup (site G, hook GG): for ids 11 / 12 on a plain picture mode (ctx+48 < 256) with a halation level, our
   block HALC writes the stock Soft Focus control words (0x0eee2001; 0x002a0000 at +64 / +108, exactly as stock combiner
   11 / 12 at 0x7dddc83a / 0x7dddc87b) and OUR weights instead of stock 600 / 424: Y sharp w, blur 1024 - w; chroma
-  weighted towards the blur with the E-M5 II port's red tint (Cb x 0.5, Cr x 3.5, capped at 1024): B_c = min(k_c * b / 8,
-  1024), A_c = 1024 - B_c. Combiner 11 = port A sharp, port B blur; combiner 12 = the ports swapped (as stock: 600/424
+  with the same share as Y. The test build used the E-M5 II port's red tint instead; it is gone, because every later version
+  replaces these rows (v29c, v0.2.05). Combiner 11 = port A sharp, port B blur; combiner 12 = the ports swapped (as stock: 600/424
   on 11, 424/600 on 12). The real Soft Focus art filter (mode word >= 256) is untouched.
 - Grain and halation compose: a halation-only still also takes the grain pass, but with gain 0 (new combiner id 0x70:
   Y = A + 0, Cb = A, Cr = A = the picture unchanged), so the grain hooks C, D, E stay exactly as released (they route
@@ -29,8 +29,8 @@ Route (the E-M5 II Caduceus port's camera-tested bloom / red halation, mapped to
   HTAB with a per-mode store block and the Halation row.
 
 Test levels (the look set of the time; by GUI value): Vivid Heavy, slot 2 (B&W) Medium, slot 7 Medium, slot 13
-X-Heavy, slot 15 Light. Weights w (of 1024): Light 942, Medium 870, Heavy 790, X-Heavy 700 (E-M5 II
-strengths 1..5 = 942 .. 666).
+X-Heavy, slot 15 Light. The weights of the test build followed the E-M5 II port; HW holds the ones chosen later
+on the camera (v28c).
 
 Everything else is v27e unchanged (LUI keeps its v27e bytes; the halation code and tables are appended after them).
 """
@@ -44,8 +44,7 @@ B, OFF, LIMIT = V.B, V.OFF, V.LIMIT
 Asm, D2, D3, A2, A3 = V.Asm, V.D2, V.D3, V.A2, V.A3
 
 GAIN = (0, 256, 384, 512, 768)    # id 0x70 = gain 0 (halation-only stills), 0x71..0x74 as released
-HW = (942, 870, 790, 700)         # halation sharp weight w per level 1..4 (blur b = 1024 - w)
-TINT = (4, 28)                    # E-M5 II port red halation (Cb, Cr) factors in eighths
+HW = (967, 916, 860, 700)         # halation sharp weight w per level 1..4 (blur b = 1024 - w)
 COMB_SF_CTRL = 0x0eee2001         # stock combiner 11 / 12 control word (0x7dddc848 / 0x7dddc889)
 SF_IDS = (11, 12)                 # stock Soft Focus blend combiners (stage keys 1026 / 1027)
 # Build-time test table: GUI picture-mode value -> level 1..4 (Vivid 0; looks 28 + slot)
@@ -57,11 +56,9 @@ def hal_rows():
     combined, e.g. the mode was changed while it was processing, keeps its picture instead of getting stock Soft Focus);
     rows 1..4 per level: sharp_YC (A: Y w | Cb A_Cb << 16), sharp_Cr (A_Cr), blur_YC (B: Y b | B_Cb << 16), blur_Cr."""
     rows = [(1024 | 1024 << 16, 1024, 0, 0)]
-    for w in HW:
-        b = 1024 - w
-        bcb = min(TINT[0] * b >> 3, 1024)
-        bcr = min(TINT[1] * b >> 3, 1024)
-        rows.append((w | (1024 - bcb) << 16, 1024 - bcr, b | bcb << 16, bcr))
+    for sharp in HW:                                            # the same share on Y, Cb and Cr
+        blur = 1024 - sharp
+        rows.append((sharp * 0x10001, sharp, blur * 0x10001, blur))
     return rows
 
 
@@ -124,37 +121,7 @@ def build(va0, level_va, hlevel_va, halc_va):
     a = Asm(va0)
     a.L("GAIN"); a.e(*b"".join(struct.pack("<H", g) for g in GAIN))
 
-    # ---- GA (job ctor). a2 = job+12, a3 = job, d3 = job+20 (type), (16,sp) = &job[11952] (mode word) ----
-    a.L("GA")
-    a.e(0xf0, 0x42); a.e(0xa0, 0x01); a.br(0xc9, "ga_1")   # movbu (a2),d0 ; cmp 1,d0 ; bne
-    a.jmp(V.A_ART)                                         # stock art job
-    a.L("ga_1")
-    a.e(0x5c, 0x10); a.e(0x70)                        # mov (16,sp),a0 ; mov (a0),d0   (mode word)
-    a.e(0xfa, 0xc8, 0x00, 0x01); a.br(0xc6, "ga_skip")      # cmp 256,d0 ; bcc skip   (plain picture modes only)
-    a.e(0xfc, 0xad, *struct.pack("<I", V.POOL_MODE))       # movhu (POOL_MODE),d1
-    a.e(0xa5, 0x01); a.br(0xc9, "ga_skip")                 # cmp 1,d1 ; bne skip   (fail-safe)
-    a.e(0xf1, 0xec); a.e(0xf0, 0x64); a.e(0xf1, 0xe5)      # mov d3,a0 ; movhu (a0),d1 ; mov d1,a1   (job type)
-    a.e(0xf8, 0xe1, 0xf0); a.br(0xc9, "ga_skip")           # and 240,d1 ; bne skip   (live view / small)
-    a.e(0xf1, 0xd5); a.e(0xfa, 0xe1, 0x00, 0x0f)           # mov a1,d1 ; and 3840,d1
-    a.e(0xfa, 0xc9, 0x00, 0x01); a.br(0xc8, "ga_skip")     # cmp 256,d1 ; beq skip   (thumbnail)
-    # (0,sp) is the return-address slot of our own calls (call stores PC there), so locals live at (4,sp) / (8,sp)
-    a.e(0xf8, 0xfe, 0xf4); a.e(0x42, 0x08)            # add -12,sp ; mov d0,(8,sp)   (mode word)
-    a.call(hlevel_va, D2, 8)                          # d0 = halation level
-    a.e(0x42, 0x04); a.e(0x58, 0x08)                  # mov d0,(4,sp) ; mov (8,sp),d0
-    a.call(level_va, D2, 8)                           # d0 = grain level
-    a.e(0x59, 0x04); a.e(0xf8, 0xfe, 0x0c)            # mov (4,sp),d1 ; add 12,sp   (d1 = halation level)
-    a.e(0xa0, 0x00); a.br(0xc9, "ga_p")               # grain -> promote
-    a.e(0xa5, 0x00); a.br(0xc8, "ga_skip")            # neither -> stock
-    a.L("ga_p")
-    a.e(0x80, 0x01); a.e(0xf0, 0x52)                  # mov 1,d0 ; movbu d0,(a2)   job[12] = 1
-    a.e(0x9a, 0x10); a.e(0xf1, 0x7e)                  # mov 16,a2 ; add a3,a2      a2 = job+16 (the guard expects it)
-    a.e(0x72); a.imm(0xe0, ~(0x40000 | 0x20000 | 0x80))     # mov (a2),d0 ; and ~0x60080,d0
-    a.e(0xa5, 0x00); a.br(0xc8, "ga_w")               # cmp 0,d1 ; beq   (no halation)
-    a.e(0xf8, 0xe4, 0x80)                             # or 128,d0   (Soft Focus flag: blur + combiner 11 / 12)
-    a.L("ga_w")
-    a.e(0x62)                                         # mov d0,(a2)
-    a.jmp(V.A_GUARD)                                  # stock thumbnail guard (a2 = job+16, d3 = job+20)
-    a.L("ga_skip"); a.jmp(V.A_SKIP)
+    V.grain_route(a, level_va, hlevel_va)
 
     # ---- GB (request mode copy). a3 = job+12, a1 = REQ ----   (v27e unchanged)
     a.L("GB")
@@ -325,7 +292,7 @@ def main():
     cv["film_grain"] = dict(ref["film_grain"], gain=GAIN,
                             labels=dict({k: hex(v) for k, v in L.items()}, **{k: hex(v) for k, v in UL.items()}))
     cv["halation"] = {"doc": "104", "test_levels_by_gui_value": {str(k): v for k, v in TEST_HLEVELS.items()},
-                      "weights": HW, "tint_eighths_cb_cr": TINT, "rows": [[hex(x) for x in r] for r in hal_rows()],
+                      "weights": HW, "rows": [[hex(x) for x in r] for r in hal_rows()],
                       "labels": dict({k: hex(v) for k, v in L.items()}, **{k: hex(v) for k, v in HL.items()},
                                      HTAB=hex(htab), HROWS=hex(hrows))}
     cv["edits"] = ref["edits"] + ["v28a halation (test, build-time levels): GRAIN block %d B; LUI %d B (v27e %d B + halation)" % (len(code), len(blob), v27e_len)]

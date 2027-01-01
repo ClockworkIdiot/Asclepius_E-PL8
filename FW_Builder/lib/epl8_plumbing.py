@@ -30,6 +30,7 @@ ICON_DONOR = {"colour": (2916, 2917), "mono": (2918, 2919)}       # 44x32: info 
 BIG_RUNS = {("colour", "A"): (2920, 2921), ("mono", "A"): (2922, 2923),
             ("colour", "B"): (2924, 2925, 2926), ("mono", "B"): (3378, 3379, 3380)}
 BIG_SIZE = {"A": (50, 38), "B": (64, 48)}
+SILENT_RUNS = {("info", "U"): ((2927,), 28, 32), ("cell", "U"): ((2929, 2930, 2931), 134, 32), ("strip", "U"): ((3381, 3382), 50, 38), ("selected", "S"): ((3383, 3384, 3385), 64, 48)}       # drive mode Silent (v0.2.03)
 WRAP_RANGE = (29, 46)
 NONE_SHA = "4b7cb9b093509337ae2aadef91008ada85d534e9b22b0370ca3353cbbd7eeeb5"   # 545-byte stream of the stock "NONE" placeholder
 IMG_TABLE, IMG_ARENAS = 0x453514, ((0xbf04a000, 0x7e0, 0x47ae00 - 0x380), (0xbf54a000, 0xa2f9e0, 0x3b6a00 - 0x380))
@@ -60,7 +61,7 @@ def looks_from_set(looks):
 
 
 def build(p0_stock, p1_stock, looks, order=None, scp_mono_fix=False, scp_caption_fix=False, wb_caption_fix=False, myset_slot_fix=False,
-          reserved=(), look_pages=None, raw_edit_looks=None, wheel_tip=None, mode_checks=None):
+          reserved=(), look_pages=None, raw_edit_looks=None, wheel_tip=None, mode_checks=None, silent=False, panel=None):
     """-> dict(writes=[{off,old,new,what}] (P0), names={slot: {...}}, icons=[...] (P1), cave_used, order_values)"""
     if not mode_checks: die("this caves file is older than v44a: build it with the version of this repository it came from")
     LOOKS = looks_from_set(looks)
@@ -479,8 +480,13 @@ def build(p0_stock, p1_stock, looks, order=None, scp_mono_fix=False, scp_caption
     spans = sorted((w_["off"], w_["off"] + len(w_["new"]) // 2, w_["what"]) for w_ in writes)
     for (a1, e1, n1), (a2, e2, n2) in zip(spans, spans[1:]):
         if a2 < e1: die("overlap %s / %s" % (n1, n2))
-    names = name_sites(p1_stock, [l["slot"] for l in LOOKS])
-    icons = icon_writes(p1_stock, {l["icon"] for l in LOOKS})
+    names = {str(l["slot"]): {"string_id": l["name_id"]} for l in LOOKS}
+    icons = icon_writes(p1_stock, {l["icon"] for l in LOOKS}, silent)
+    if panel:                                          # table entries that the icons turned to a neighbour, and the tray now uses
+        pw = panel_writes(p1_stock, panel); again = {x["off"] for x in pw if "table entry" in x["what"]}
+        if len([x for x in icons if x["off"] in again and "table entry" in x["what"]]) != len(again): die("tray: table entries")
+        icons = [x for x in icons if x["off"] not in again] + pw; spans = sorted((x["off"], x["off"] + len(x["new"]) // 2) for x in icons)
+        if any(b[0] < a[1] for a, b in zip(spans, spans[1:])): die("picture writes overlap")
     return dict(writes=writes, names=names, icons=icons, cave_used=[CAVE0, st["cur"]], order_values=ORDER,
                 looks=LOOKS)
 
@@ -490,18 +496,60 @@ def _string_tables(p1):
     return {lang: gui_texts.texts(p1, lang) for lang in range(1, 35)}
 
 
-def name_sites(p1, slots):
-    T = _string_tables(bytes(p1))
-    names = {}
-    for slot in slots:
-        sid = NAME_DONOR[slot]
-        st_ = []
-        for lang in range(1, 35):
-            o_, t = T[lang][sid]
-            if o_ is None: die("donor %d missing in language %d" % (sid, lang))
-            st_.append({"lang": lang, "off": o_, "old": (t.encode("utf-16-le") + b"\0\0").hex()})
-        names[str(slot)] = {"string_id": sid, "capacity": min(len(bytes.fromhex(x["old"])) // 2 - 1 for x in st_), "sites": st_}
-    return names
+NAME_MAX = 20                                  # characters of a look's name, the same in every slot
+
+
+def name_writes(p1, looks):
+    """[(P1 file offset, old bytes, new bytes, what)]: the name of every look, in all 34 languages.
+
+    A name takes the place of a text the camera never shows (NAME_DONOR). Some of these texts are shorter than a
+    long name (16 characters). Such a name goes into the unused rest of the others, and the pointer to its text is turned to it. If the rests are too
+    small, all names of that language are set anew, one behind the other; the texts of empty slots are used only if that is not enough. Together the 18 texts hold at least 23 names of NAME_MAX
+    characters in every language (stock 1.1), so there is always room. A language in which every name fits in its own place has no
+    pointer changed."""
+    import gui_texts
+    p1, out = bytes(p1), []
+    for lang in range(1, gui_texts.LANGUAGES + 1):
+        table, texts = gui_texts.text_table(p1, lang), gui_texts.texts(p1, lang)
+        site = {s: (texts[d][0], len(texts[d][1].encode("utf-16-le")) + 2) for s, d in NAME_DONOR.items()}      # start, length with the zero
+        blob = {l["slot"]: l["name"].encode("utf-16-le") + b"\0\0" for l in looks}
+        what = lambda l: "name %r slot %d lang %d" % (l["name"], l["slot"], lang)
+        long = [s for s in blob if len(blob[s]) > site[s][1]]
+        if not long:
+            out += [(site[l["slot"]][0], p1[site[l["slot"]][0]:sum(site[l["slot"]])], blob[l["slot"]].ljust(site[l["slot"]][1], b"\0"), what(l)) for l in looks]
+            continue
+        keep = {s: site[s][0] for s in blob if s not in long}
+        for slots, fixed in ((blob, keep), (blob, {}), (site, keep), (site, {})):
+            areas = []                                                       # the places of these slots' texts, neighbours joined
+            for a, n in sorted(site[s] for s in slots):
+                if areas and areas[-1][1] == a: areas[-1][1] = a + n
+                else: areas.append([a, a + n])
+            place = _pack(areas, blob, fixed)
+            if place: break
+        else: die("no room for the names in language %d" % lang)
+        for a, e in areas:
+            new = bytearray(e - a)
+            for s, at in place.items():
+                if a <= at < e: new[at - a:at - a + len(blob[s])] = blob[s]
+            out.append((a, p1[a:e], bytes(new), "names lang %d" % lang))
+        for l in looks:
+            s = l["slot"]; pointer, old = table[NAME_DONOR[s]]
+            if place[s] != old: out.append((pointer, p1[pointer:pointer + 4], struct.pack("<I", struct.unpack_from("<I", p1, pointer)[0] + place[s] - old), what(l) + ": pointer"))
+    return out
+
+
+def _pack(areas, blob, fixed):
+    """{slot: place} for every text in blob; those in fixed stay where they are. None: no room"""
+    place, taken = dict(fixed), sorted((at, at + len(blob[s])) for s, at in fixed.items())
+    for s in sorted((s for s in blob if s not in fixed), key=lambda s: (-len(blob[s]), s)):
+        for a, e in areas:
+            for a1, e1 in [t for t in taken if a <= t[0] < e] + [(e, e)]:
+                if a1 - a >= len(blob[s]): break
+                a = e1
+            else: continue
+            place[s] = a; taken = sorted(taken + [(a, a + len(blob[s]))]); break
+        else: return None
+    return place
 
 
 IMG_HEAD = struct.Struct("<6HIII")        # type, width, height, bits, flags, 0, stored size, data address, colour key
@@ -524,7 +572,7 @@ def _arena_va(f):
     die("offset not in an arena")
 
 
-def icon_writes(p1, kinds):
+def icon_writes(p1, kinds, silent=False):
     import icons_epl8 as IC
     import picture_stream as PS
     p1 = bytes(p1)
@@ -562,7 +610,60 @@ def icon_writes(p1, kinds):
             o_ = IMG_TABLE + 4 * i
             icons.append({"id": i, "kind": kind, "state": stt, "off": o_, "old": p1[o_:o_ + 4].hex(), "new": struct.pack("<I", safe_hdr).hex(),
                           "stream": 0, "what": "table entry %d -> header of %d (its own header is now icon data)" % (i, ICON_DONOR["colour"][0])})
+    for (name, stt), (run, w_, h_) in SILENT_RUNS.items() if silent else ():
+        hs = [none_check(i) for i in run]; last = hs[-1]
+        for h0, h1 in zip(hs, hs[1:]):
+            if h0["hf"] != h0["df"] + 548 or h1["df"] != h0["hf"] + 24: die("run %s not contiguous" % (run,))
+        start, end = hs[0]["df"], last["df"] + 545; px = IC.silent(stt, w_, h_)
+        data, used = PS.pack(px, w_, h_, end - start)
+        if PS.unpack(data) != (px, w_, h_): die("picture Silent (%s) does not decode" % name)
+        put = lambda i, off, new, stream, what: icons.append({"id": i, "kind": "silent", "state": stt, "off": off, "old": p1[off:off + len(new)].hex(), "new": bytes(new).hex(), "stream": stream, "what": what})
+        put(run[-1], start, data, used, "%dx%d data over NONE %d-%d" % (w_, h_, run[0], run[-1]))
+        if (w_, h_) != (44, 32):
+            put(run[-1], last["hf"], struct.pack("<6HIII", 14, w_, h_, 8, 0, 0, end - start, _arena_va(start), 0), 0, "header %d -> %dx%d" % (run[-1], w_, h_))
+            for i in run[:-1]: put(i, IMG_TABLE + 4 * i, struct.pack("<I", safe_hdr), 0, "table entry %d -> header of %d" % (i, ICON_DONOR["colour"][0]))
     spans = sorted((a_["off"], a_["off"] + len(a_["new"]) // 2) for a_ in icons)
     for (s1, e1), (s2, e2) in zip(spans, spans[1:]):
         if s2 < e1: die("icon P1 writes overlap")
     return icons
+
+
+def panel_writes(p1, panel):
+    """Pictures of the Super Control Panel (v0.2.04): names of our cells in pictures that nothing shows any more, and the background made from the camera's own."""
+    import icons_epl8 as IC
+    import picture_stream as PS
+    p1 = bytes(p1); out = []
+    def stock(p):
+        h = _img_header(p1, p["picture"]); old = p1[h["df"]:h["df"] + h["size"]]
+        if hashlib.sha256(old).hexdigest() != p["stock_sha256"]: die("picture %d is not the camera's own" % p["picture"])
+        return h, old
+    def put(p, off, old, new, stream, what): out.append({"id": p["picture"], "kind": "panel", "state": "-", "off": off, "old": old.hex(), "new": bytes(new).hex(), "stream": stream, "what": what})
+    size = IMG_HEAD.size
+    for p in panel["names"]:
+        h, old = stock(p); room = min(h["size"], 1255); w, h_ = (32, 32) if p["text"].startswith("wheel") else (IC.LABEL_W, IC.LABEL_H)
+        px = IC.panel_wheel(p["text"] != "wheel") if p["text"].startswith("wheel") else IC.panel_swap(p["text"] != "swap") if p["text"].startswith("swap") else IC.panel_label(p["text"]); data, used = PS.pack(px, w, h_, room)
+        if PS.unpack(data) != (px, w, h_): die("picture %s does not decode" % p["text"])
+        put(p, h["df"], old[:room], data, used, "control panel: %s" % p["text"])
+        head = bytearray(p1[h["hf"]:h["hf"] + size]); f = list(IMG_HEAD.unpack(head)); f[1], f[2], f[6] = w, h_, room
+        if (h["look"][1], h["look"][2], h["size"]) != (w, h_, room): put(p, h["hf"], bytes(head), IMG_HEAD.pack(*f), 0, "control panel: header of %s" % p["text"])
+    # the tray of Channel Swap: a picture goes into its own slot, or behind the wheel in the old frame picture, with a header of its own in front
+    t = panel["tray"]; hold = _img_header(p1, t["holder"]); at_, end = hold["df"] + t["from"], hold["df"] + hold["size"]
+    d = t["dot"]; w, h_ = d["size"][:2]; todo = [(p, *IC.tray_name(p["text"], p["chosen"]), None) for p in t["pictures"]]; todo.append((dict(d, text="dot", own=True, chosen=0), IC.panel_dot((0, d["top"], w, h_)), w, h_, None))
+    for p, px, w, h_, _ in todo:
+        h, old = stock(p); need = PS.needs(px, w)
+        if p["own"]: room = h["size"]; start, head_at = h["df"], h["hf"]
+        else:
+            room = need; head_at = at_; start = at_ + size; at_ = start + need + (-need % 4)
+            if start + need > end: die("control panel: no room for picture %s" % p["text"])
+        data, used = PS.pack(px, w, h_, room)
+        if PS.unpack(data) != (px, w, h_): die("picture %s does not decode" % p["text"])
+        put(p, start, p1[start:start + room], data, used, "tray: %s%s" % (p["text"], ", chosen" if p["chosen"] else ""))
+        new = IMG_HEAD.pack(14, w, h_, 8, 0, 0, room, _arena_va(start), 0); put(p, head_at, p1[head_at:head_at + size], new, 0, "tray: header of %s" % p["text"])
+        if not p["own"]:
+            o = IMG_TABLE + 4 * p["picture"]
+            if h["look"] != (14, 44, 32, 8, 0, 0): die("picture %d is not a placeholder" % p["picture"])
+            put(p, o, p1[o:o + 4], struct.pack("<I", _arena_va(head_at)), 0, "tray: table entry of %s" % p["text"])
+    p = panel["background"]; h, old = stock(p); px, bw, bh = PS.unpack(old); new = IC.panel_background(px, bw, bh); data, used = PS.pack(new, bw, bh, h["size"])
+    if PS.unpack(data) != (new, bw, bh): die("background of the control panel does not decode")
+    put(p, h["df"], old, data, used, "control panel: background")
+    return out

@@ -22,10 +22,22 @@ LIB = os.path.join(HERE, "lib")
 # v27: a second code/data region: the boot-loaded head run 0x7d9ab340..0x7d9b0000 (doc 68: blank in stock, no references)
 EXTRA_REGIONS = [(0x3a320, 0x3efe0), (0xe6ff0, 0xeefe0)]   # 2nd: VA 0x7da58010..0x7da60000, boot-loaded, unreferenced (doc 68)
 
+RELEASED = {"d27cf9da189e5d2fe25df524bf22e1025e049dfb1025646179b11b6b02f58d52": "v0.1",
+            "7578d7634aa557dae5a1c25120dd2bb97b353c5132ec193caccb7e03cae713db": "v0.2.03h",
+            "de4aeffda52ded850a2829ba0473a390f67e2aeb47e21af5ecd72a4d032def02": "v0.2.04c",
+            "324f313b91f1aa63eee500ac07706336f98df63581130afc8dcc9d22058d4643": "v0.2.05c",
+            "c67b159dbe01dbb3621c80d4c1651ffd90d2840b4763b07922c4de98505931f8": "v0.2.06b",
+            "7ae011f98b2e02b710a36c7ddd91860a243fb8b04d7a195e0da6128ab0b79cf5": "v0.2.07c",
+            "46929e3ba32f57927c072ed868ba853c34e219c0325544046d401d5562725303": "v0.2.08a",
+            "9816a0297af36bd19b41f375e36f7ea35daacf97ea81a83d7d6f6f6adc0d2c36": "v0.2.09a",
+            "147449cf1a8f7d5c59ca4d0cfee8e3cb141689af0cb18a3ee6b6e03c778c7951": "v0.2.10d",
+            "46b0fb7eabaa4cb2d4dc2e601b31bb84e6d2f9eb807d10e0da4fdf36b9db6c6f": "v0.2"}   # SHA-256 of the released, camera-tested builds
+
 def die(m): sys.exit("REFUSED: " + m)
 
 sys.path.insert(0, LIB)
 import firmware_file as FF   # noqa: E402
+import matrix_range   # noqa: E402
 import stock_parts   # noqa: E402
 
 def split(data):
@@ -59,6 +71,7 @@ def validate(look):
     for r in m:
         if any(not -32768 <= v <= 32767 for v in r): die("matrix value out of s16")
         if sum(abs(v) for v in r) > 768: die("matrix row too large (sum|v| > 768)")
+    if not matrix_range.fits([v for r in m for v in r]): die("look %r: its colours are too strong for the camera (colour matrix out of range). They would come out wrong" % look.get("name"))
     t2 = look["t2"]
     if len(t2) != 256 or any(not 0 <= v <= 1023 for v in t2) or any(t2[i] > t2[i+1] for i in range(255)):
         die("t2 must be 256 values 0..1023, non-decreasing")
@@ -67,6 +80,69 @@ def validate(look):
             if any(not 0 <= v <= 1023 for v in ys) or any(ys[i] > ys[i+1] for i in range(8)): die("bad t3 knots")
 
 # ---------------- main ----------------
+def read_file(path, what):
+    try:
+        with open(path, "rb") as f: return f.read()
+    except FileNotFoundError: die("%s not found: %s" % (what, path))
+    except IsADirectoryError: die("%s: this is a folder, not a file: %s" % (what, path))
+    except OSError as e: die("%s cannot be read%s: %s (%s)" % (what, ", it is a folder" if os.path.isdir(path) else "", path, e.strerror))
+
+
+def read_json(path, what):
+    try: v = json.loads(read_file(path, what).decode("utf-8"))
+    except ValueError as e: die("%s is damaged (%s): %s" % (what, e, path))
+    if not isinstance(v, dict): die("%s is damaged (no table inside): %s" % (what, path))
+    return v
+
+
+def check_look_set(ls):
+    """Types and lengths of everything the builder reads from a look set, so that a damaged one gives a clear message."""
+    whole = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    numbers = lambda v, n: isinstance(v, list) and len(v) == n and all(whole(x) for x in v)
+    if not isinstance(ls.get("looks"), list) or not all(isinstance(l, dict) for l in ls["looks"]): die('look set: no list "looks"')
+    for k, l in enumerate(ls["looks"], 1):
+        bad = lambda m: die("look set, look %d (%r): %s" % (k, l.get("name"), m))
+        if not isinstance(l.get("name"), str): bad("name missing or not a text")
+        if not whole(l.get("slot")) or not 1 <= l["slot"] <= 18: bad("slot must be a number from 1 to 18")
+        if not whole(l.get("base_mode_word")) or l["base_mode_word"] not in GUI_OF_RAW: bad("base_mode_word must be a number from 1 to 5")
+        if not numbers(l.get("matrix"), 9): bad("matrix must be 9 whole numbers")
+        if "t3" not in l: bad("t3 missing")
+        if l["t3"] not in (None, "identity") and not (isinstance(l["t3"], list) and len(l["t3"]) == 3 and all(numbers(c, 9) for c in l["t3"])):
+            bad("t3 must be three lists of 9 whole numbers")
+        if l.get("t2"):
+            if not numbers(l["t2"], 256): bad("t2 must be 256 whole numbers")
+        else:
+            st = l.get("t2_stock")
+            if not (isinstance(st, dict) and isinstance(st.get("sha256"), str) and re.fullmatch("0x[0-9a-fA-F]{8}", str(st.get("epl8_va")))): bad("t2 missing")
+    o = ls.get("order")
+    if o is not None and not (isinstance(o, list) and all(whole(x) or isinstance(x, str) for x in o)): die("look set: order must be a list of slots and mode names")
+
+
+def same_file(a, b):
+    try: return os.path.samefile(a, b)                       # also through links and with other upper / lower case
+    except OSError: return False
+
+
+def write_checked(files):
+    """[(path, data)]: write every file under a temporary name, read it back, and only when all are right give them their names."""
+    parts = []
+    try:
+        for path, blob in files:
+            part = path + ".part"; parts.append(part)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            if os.path.lexists(part): os.remove(part)                       # left by a run that was cut off (or a link: never write through it)
+            with open(part, "wb") as f: f.write(blob); f.flush(); os.fsync(f.fileno())
+            with open(part, "rb") as f:
+                if f.read() != blob: die("%s was not written completely. Is the disk full?" % path)
+        for path, _ in files: os.replace(path + ".part", path)
+    except OSError as e:
+        die("cannot write %s: %s" % (e.filename or files[len(parts) - 1][0], e.strerror))
+    finally:
+        for part in parts:
+            try: os.remove(part)
+            except OSError: pass
+
+
 GUI_OF_RAW = {1: 0, 2: 1, 3: 2, 4: 5, 5: 3}                  # raw picture-mode word -> number in the menus
 TONING = {"none": 0, "sepia": 1, "blue": 2, "purple": 3, "green": 4}      # Monochrome Color values (item 0x81)
 
@@ -79,7 +155,7 @@ def slot_tables(looks, sl):
         what = json.dumps([l[x] if x in l else None for x in ("name", "base_mode_word", "matrix", "t3", "t2", "t2_stock")], sort_keys=True)
         ids[k] = struct.unpack("<H", hashlib.sha256(what.encode()).digest()[:2])[0] or 1      # 0 = empty slot
         t = l.get("toning_default", "none")
-        if t not in TONING: die("look %r: toning_default must be one of %s" % (l["name"], ", ".join(TONING)))
+        if not isinstance(t, str) or t not in TONING: die("look %r: toning_default must be one of %s" % (l["name"], ", ".join(TONING)))
         if TONING[t] and l["base_mode_word"] != 5: die("look %r: toning_default needs the Monotone base" % l["name"])
         ton[k] = TONING[t]
         base[k] = {1: 0, 2: 1, 3: 2, 4: 4, 5: 3}[l["base_mode_word"]]
@@ -118,6 +194,19 @@ def swap_table(looks, tg):
 
 
 def main():
+    """The build. If it is refused, say so when a file of an earlier build is still in the output folder."""
+    for stream in (sys.stdout, sys.stderr):                  # a path with letters that the output cannot show must not stop the build
+        if hasattr(stream, "reconfigure"): stream.reconfigure(errors="replace")
+    a = arguments()
+    try: build(a)
+    except SystemExit as e:
+        old = os.path.join(a.out, "DCOLYMP", "E1269999.BIN")
+        if e.code and os.path.isfile(old) and not same_file(old, a.stock):
+            sys.exit("%s\nNote: %s is from an earlier build. This run did not change it." % (e.code, old))
+        raise
+
+
+def arguments():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stock"); ap.add_argument("out")
     ap.add_argument("--looks", default=os.path.join(HERE, "patch", "looks_default.json"),
@@ -128,11 +217,21 @@ def main():
                          "after flashing (yes) or keep them (no, default). The build stamp comes from the caves and look-set "
                          "files, so re-flashing the identical build does not reset again. With yes: after flashing, select a "
                          "picture mode once in P / A / S / M to complete the reset.")
-    a = ap.parse_args()
-    cv = json.load(open(a.caves)); ls = json.load(open(a.looks))
-    data = open(a.stock, "rb").read()
+    return ap.parse_args()
+
+
+def build(a):
+    data = read_file(a.stock, "firmware file")
+    cv = read_json(a.caves, "caves file"); ls = read_json(a.looks, "look set"); check_look_set(ls)
     if hashlib.sha256(data).hexdigest() != cv["stock_file_sha256"]:
         die("not the analysed E-PL8 v1.1 firmware file (SHA-256 mismatch)")
+    card = "E%s9999.BIN" % ("%04X" % cv["model_id"])[:3]
+    target, restore = (os.path.join(a.out, *sub, card) for sub in (("DCOLYMP",), ("RESTORE", "DCOLYMP")))
+    if same_file(target, a.stock): die("the new file would replace your official firmware file. Use another output folder")
+    if os.path.realpath(target) == os.path.realpath(restore): die("%s is a link to the output folder itself, so both files would be the same one. Remove the link or use another output folder" % os.path.join(a.out, "RESTORE"))
+    d = os.path.abspath(a.out)
+    while not os.path.lexists(d): d = os.path.dirname(d)
+    if not os.path.isdir(d): die("the output place is a file, not a folder: %s" % d)
     parts = split(data)
     for hdr, _ in parts:
         if struct.unpack_from(">H", hdr, 2)[0] != cv["model_id"]: die("model id is not E-PL8")
@@ -205,7 +304,7 @@ def main():
                                     scp_caption_fix=bool(cv.get("scp_caption_fix")),
                                     wb_caption_fix=bool(cv.get("wb_caption_fix")),
                                     myset_slot_fix=bool(cv.get("myset_slot_fix")), look_pages=cv.get("look_pages"),
-                                    raw_edit_looks=cv.get("raw_edit_looks"), wheel_tip=(cv.get("wheel") or {}).get("tip"), mode_checks=cv.get("mode_checks"),
+                                    raw_edit_looks=cv.get("raw_edit_looks"), wheel_tip=(cv.get("wheel") or {}).get("tip"), mode_checks=cv.get("mode_checks"), silent=bool(cv.get("silent")), panel=cv.get("panel"),
                                     reserved=[(b["file_off"], b["file_off"] + len(bytes.fromhex(b["hex"]))) for b in cv["blocks"].values()])
             except PL.PlumbError as e:
                 die("Picture Mode entries: %s" % e)
@@ -229,7 +328,7 @@ def main():
     rows_, cur = [0] * 36, L["DATA"]                         # per slot {T3, T2}; 0, 0 = no look: the base mode stays as it is
     for l in looks:
         s = l["slot"]
-        validate({"matrix": [l["matrix"][0:3], l["matrix"][3:6], l["matrix"][6:9]],
+        validate({"name": l["name"], "matrix": [l["matrix"][0:3], l["matrix"][3:6], l["matrix"][6:9]],
                   "t2": l.get("t2") or list(range(0, 1024, 4)), "t3": l["t3"]})
         writes.append((L["MATS"] + 18 * (s - 1), struct.pack("<9h", *l["matrix"]), "matrix slot %d (%s)" % (s, l["name"])))
         t3va = 0
@@ -258,17 +357,15 @@ def main():
     # v7: look names (P1 strings, in place, all 34 languages)
     p1 = bytearray(parts[1][1]); name_writes = []
     if plumbing and "names" in plumbing:
+        import epl8_plumbing as PL
         for l in looks:
-            nm = l["name"]; e = plumbing["names"].get(str(l["slot"]))
-            if e is None: die("no name slot for look slot %d" % l["slot"])
+            nm = l["name"]
             if not nm or nm != nm.strip() or any(not 0x20 <= ord(c) < 0x7f or c == "@" for c in nm):
                 die("name %r: printable ASCII only, no '@', no leading/trailing spaces" % nm)
-            if len(nm) > e["capacity"]: die("name %r is longer than %d characters (slot %d)" % (nm, e["capacity"], l["slot"]))
-            for st in e["sites"]:
-                o = st["off"]; old = bytes.fromhex(st["old"])
-                if p1[o:o + len(old)] != old: die("unexpected stock text for name slot %d (language %d)" % (l["slot"], st["lang"]))
-                txt = nm.encode("utf-16-le")
-                name_writes.append((o, txt + b"\0" * (len(old) - len(txt)), "name %r slot %d lang %d" % (nm, l["slot"], st["lang"])))
+            if len(nm) > PL.NAME_MAX: die("name %r is longer than %d characters (slot %d)" % (nm, PL.NAME_MAX, l["slot"]))
+        for o, old, new, what in PL.name_writes(parts[1][1], looks):
+            if p1[o:o + len(old)] != old: die("unexpected stock text for %s" % what)
+            name_writes.append((o, new, what))
     # v8: shared look icons (colour / B&W) in E-PL8 "NONE" placeholder images (data bytes only)
     if plumbing and "icons" in plumbing:
         for ic in plumbing["icons"]:
@@ -321,7 +418,10 @@ def main():
     a1, b1 = chk_old[1][1], chk_new[1][1]
     allowed = bytearray(len(a1))
     for o, nb, _ in name_writes: allowed[o:o + len(nb)] = b"\1" * len(nb)
-    if any(a1[i] != b1[i] and not allowed[i] for i in range(len(a1))): die("P1 changed outside the name sites")
+    if len(a1) != len(b1): die("P1 has another length")
+    for k in range(0, len(a1), 4096):                        # only blocks that differ are looked at byte by byte
+        x, y = a1[k:k + 4096], b1[k:k + 4096]
+        if x != y and any(p != q and not ok for p, q, ok in zip(x, y, allowed[k:k + 4096])): die("P1 changed outside the name sites")
     print("Looks: " + ", ".join("%s on mode word %d" % (l["name"], l["base_mode_word"]) for l in looks))
     print("Changes (P0 file offset, VA, length, what):")
     total = 0
@@ -333,17 +433,16 @@ def main():
         print("Icons (P1): " + ", ".join("%s -> %s" % (l["name"], "B&W icon" if l.get("icon") == "mono" else "colour icon") for l in plumbing["looks"]))
     print("Total bytes written: %d in P0, %d in P1 (names, icons); P2 unchanged. Container checksums recomputed and re-verified."
           % (total, sum(len(nb) for _, nb, _ in name_writes)))
-    card = "E%s9999.BIN" % ("%04X" % cv["model_id"])[:3]
-    for sub, blob in (("DCOLYMP", out), (os.path.join("RESTORE", "DCOLYMP"), data)):
-        d = os.path.join(a.out, sub); os.makedirs(d, exist_ok=True)
-        path = os.path.join(d, card)
-        if os.path.abspath(path) == os.path.abspath(a.stock): die("output would overwrite the input file")
-        open(path, "wb").write(blob)
-        print("Wrote %s  SHA-256 %s" % (path, hashlib.sha256(blob).hexdigest()))
+    sha = hashlib.sha256(out).hexdigest()
+    keep = same_file(restore, a.stock)                       # built from the restore copy itself: it is already there
+    write_checked(([] if keep else [(restore, data)]) + [(target, out)])
+    print("Wrote and checked %s  SHA-256 %s" % (target, sha))
+    print("%s %s  SHA-256 %s" % ("Kept" if keep else "Wrote and checked", restore, hashlib.sha256(data).hexdigest()))
     print("To flash: copy %s to the card root; camera off, hold OK, switch on; steady lamp = writing, rapid blink = done."
           % os.path.join(a.out, "DCOLYMP"))
     print("To go back: copy %s instead (untouched official v1.1)." % os.path.join(a.out, "RESTORE", "DCOLYMP"))
-    print("NOT VALIDATED ON A CAMERA until tested. Keep the RESTORE card ready.")
+    if sha in RELEASED: print("This is the same file as release %s, which was tested on a camera. Keep the RESTORE card ready." % RELEASED[sha])
+    else: print("This file is not a released build: NOT TESTED ON A CAMERA. Keep the RESTORE card ready.")
 
 if __name__ == "__main__":
     main()

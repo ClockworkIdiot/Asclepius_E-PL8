@@ -2,7 +2,7 @@
 
 An E-PL8 firmware mod for massively configurable creative control. Adjustable film simulation and looks, all in camera, for the Olympus PEN E-PL8 (firmware 1.1).
 
-Pick a look, then finesse it as you shoot: H/S/L, colour, contrast, split toning, tone curves, channel swaps, grain and Pseudo-Halation. Every look keeps its own settings, and the camera's stock Picture Modes and Art Filters come along for the ride too. Support for your own looks is coming soon.
+Pick a look, then finesse it as you shoot: H/S/L, colour, contrast, split toning, tone curves, channel swaps, grain and Halation. Every look keeps its own settings, and the camera's stock Picture Modes and Art Filters come along for the ride too. You can add looks made from your own `.cube` LUTs, and build it all in your browser with the [web builder](https://clockworkidiot.github.io/Asclepius_GUI/).
 
 Asclepius: kinda like Caduceus, but with fewer snakes.
 
@@ -12,14 +12,24 @@ Asclepius: kinda like Caduceus, but with fewer snakes.
 
 Asclepius is an unofficial, independent project. It is not affiliated with or endorsed by OM Digital Solutions or Olympus. No camera firmware is distributed here: you will need your own copy of the official v1.1 file.
 
+## What's new in v0.2
+
+- **Web builder (coming very soon):** make your firmware file in the browser, with your own LUTs. Nothing to install, and nothing leaves your local machine. [How to use it](docs/WEB-BUILDER-GUIDE.md).
+- **Silent drive mode:** single photos without the shutter sound.
+- **ISO-Auto Min. Shutter:** choose the slowest shutter speed to use with Auto ISO.
+- Improved Halation simulation.
+- Quick access to all your look settings via the Super Control Panel.
+- New bespoke look fitting model for the E-PL8.
+
 ## Guides
 
 - [Disclaimer and first-flash checklist](docs/DISCLAIMER.md): read this first.
-- [Install guide](docs/INSTALL.md): build, flash and go back to the stock firmware.
-- [Release notes](docs/CHANGELOG.md)
+- [Web builder guide](docs/WEB-BUILDER-GUIDE.md): build in the browser with the web builder (coming very soon).
+- [Install guide](docs/INSTALL.md): flash, go back to the stock firmware, or build with the command line.
+- [User guide](docs/USER-GUIDE.md): Silent, Grain & Halation, ISO-Auto Min. Shutter.
+- [v0.2 release notes](docs/RELEASE-NOTES-v0.2.md) and [all changes](docs/CHANGELOG.md)
 - [Sample photos](docs/SAMPLES.md) of all 15 looks
 - [Known issues](docs/KNOWN-ISSUES.md)
-- [Camera test record](docs/TESTING.md)
 
 ## Features
 
@@ -31,7 +41,7 @@ Asclepius is an unofficial, independent project. It is not affiliated with or en
 
 **Every look is an original creation for Asclepius.** Each was built from scratch. None is copied, converted or sourced from another LUT, preset, film scan or mod. "Inspired by" describes the intended character, not an exact emulation.
 
-Custom looks, made from your own LUTs, are coming soon.
+You can also add your own: see the [web builder guide](docs/WEB-BUILDER-GUIDE.md#add-a-lut) or, for the command line, [your own LUTs](docs/INSTALL.md#your-own-luts-optional).
 
 See [sample photos of all 15 looks](docs/SAMPLES.md).
 
@@ -80,7 +90,7 @@ The wheel is for colour looks. It does nothing on black and white looks or stock
 
 ### Independent settings for every look
 
-- Each look's settings can be adjusted independently in camera, including contrast, sharpness, saturation, gradation, H/S/L colours, highlight and shadow settings, film grain and Pseudo-Halation. The camera remembers them across power-off. Press Right on a look to open its settings.
+- Each look's settings can be adjusted independently in camera, including contrast, sharpness, saturation, gradation, H/S/L colours, highlight and shadow settings, film grain and Halation. The camera remembers them across power-off. Press Right on a look to open its settings.
 - Looks on the Monotone base also keep their own colour filter and monochrome toning.
 - Mysets and the mode dial remember which look you were using.
 - Contrast changes a look's tone curve, as it does on the stock modes. As on those, it has no effect with Gradation set to High Key, Low Key or Auto.
@@ -97,30 +107,37 @@ Under **Highlight & Shadow Settings** on a look's page:
 
 These work in live view, in photos and in RAW Data Edit.
 
-### Film grain and Pseudo-Halation
+### Film grain and Halation
 
 Under **Grain & Halation Settings** on every look. The stock Picture Modes stay stock, with no added grain or halation.
 
 - **Grain Intensity:** Off, Light, Medium, Heavy or X-Heavy. Colour is kept.
 - **Grain Type:** Fine, Medium, Coarse or X-Coarse.
-- **Halation:** Off, Light, Medium, Heavy or X-Heavy. A soft, neutral glow around the brightest parts of the picture. It approximates film halation, hence "Pseudo-Halation".
+- **Halation:** Off, Light, Medium, Heavy or X-Heavy. Bright lights get a soft ring on the darker parts next to them, and the lights stay white.
+- **Halation Colour:** Neutral, Warm or Red. Black and white looks always use Neutral.
 
-Grain and halation apply to stills only.
+Grain and halation are for photos only. They are not applied to video.
+
+### Super Control Panel
+
+Four buttons for the look in use: **Grain & Halation**, **Highlight & Shadow**, the **H/S/L Wheel** and **Channel Swap**. A green dot shows that the look has something set there. Colour Space and Face Priority have moved off the panel; both are still in the Custom Menu.
+
+### Silent drive mode
+
+Single photos without the shutter sound, from 5 s to 1/1000 s. See [when Silent works](docs/USER-GUIDE.md#silent). **Long silent exposures have no noise reduction.**
+
+### ISO-Auto Min. Shutter
+
+In Custom Menu E: choose the slowest shutter speed to use with Auto ISO, from 1/15 to 1/2000 s. The camera raises the ISO first.
 
 ### Changes to stock features
 
 - **Monochrome Color and Color Filter:** strength now adjustable. Press Up or Down on their Super Control Panel strips to set the strength from -5 (none) through 0 (stock) to +5 (twice stock).
 - **RAW Data Edit:** choose any look as the picture mode in Custom 1 or Custom 2.
 - **Look name in your photos:** saved in the ImageDescription field (JPEG and RAW) and shown during playback.
+- **Reset Picture Modes:** on the page Reset/Myset. It puts every look and stock Picture Mode back to its defaults. The camera's own Reset is now called Reset Camera Settings.
+- **Version number:** Setup Menu > Firmware shows the Asclepius version.
 - **Diagnostic Log:** a new row in Custom Menu J (Utility), Off by default. It writes a log to the card to help track down faults.
-
-## Coming Soon
-
-- Custom looks
-- E-PL8 specific fit model
-- Web build UI
-- Super Control Panel updates
-- Grain and halation enhancements
 
 ## Known issues
 
@@ -135,23 +152,23 @@ Check [Known issues](docs/KNOWN-ISSUES.md) first, then open a GitHub issue. Plea
 3. Copy `EPL8LOG.DAT` off the card **before** changing the log level, which clears it.
 4. Put the file in a `.zip` and attach it to your issue, with a description of what you did.
 
+To read a log yourself, open it in the [log reader](https://clockworkidiot.github.io/Asclepius_GUI/log.html). The file stays on your computer.
+
 ## Special thanks
 
-- **[om10mi-mods](https://github.com/Meghnus/om10mi-mods)** by Meghnus, a mod for the OM-D E-M10 (Mark I). Asclepius began as a port of it and still uses the same method for adding looks, but the code has been rebuilt from the ground up. My thanks still remain. Base looks in the v0.1 release are fitted to the camera using Meghnus' E-M10 Mk1 fit model and tools. Future releases will use E-PL8 specific tooling.
-- **The Caduceus projects**, the inspiration for the name and a reference for many features:
-  - [Caduceus for E-P7](https://github.com/cakelesscoder/caduceus-ep7) by cakelesscoder
-  - [Caduceus for OM-3](https://github.com/androidfanman/caduceus-om3) by androidfanman
-  - [Caduceus port for E-M5 Mark II](https://github.com/yogihybo/Olympus-EM5ii-Firmware) by yogihybo, the main guide for grain and halation on this generation of hardware
-  - [Caduceus for E-M10 Mark IV](https://github.com/hessius/Caduceus-EM10IV) by hessius
+- **[om10mi-mods](https://github.com/Meghnus/om10mi-mods)** by Meghnus, a mod for the OM-D E-M10 (Mark I). The initial inspiration for Asclepius. v0.1 still relied on its fit model and tools; v0.2 no longer does. The code had already been rewritten, although this was not a clean room: the earlier code had been seen. The thanks still remain.
+- **[EPM2Mod](https://github.com/cfu288/EPM2Mod)** by Christopher Fu: its method for interrogating the camera's internal colour model was mentioned at just the right time!
+- **[Caduceus port for the E-M5 Mark II](https://github.com/yogihybo/Olympus-EM5ii-Firmware)** by yogihybo, based on [Caduceus for the E-P7](https://github.com/cakelesscoder/caduceus-ep7) by cakelesscoder.
+- **[olympus-firmware-notes](https://github.com/nsud-dev/olympus-firmware-notes)** by nsud-dev and **[Caduceus for the OM-3](https://github.com/androidfanman/caduceus-om3)** by androidfanman.
+- **The other Caduceus projects**, the inspiration for the name, among them [Caduceus for the E-M10 Mark IV](https://github.com/hessius/Caduceus-EM10IV) by hessius.
 
 ### Research and references
 
 - [oly_fw_analysis](https://github.com/fishcu/oly_fw_analysis) by fishcu
 - [fenykl](https://github.com/atx/fenykl) by atx
 - [om-firmware-atlas](https://github.com/xulfr/om-firmware-atlas) by xulfr
-- [olympus-firmware-notes](https://github.com/nsud-dev/olympus-firmware-notes) and [ghidra-mn103](https://github.com/nsud-dev/ghidra-mn103) by nsud-dev
+- [ghidra-mn103](https://github.com/nsud-dev/ghidra-mn103) by nsud-dev
 - [em10-fw](https://github.com/cmdada/em10-fw) by cmdada
-- [EPM2Mod](https://github.com/cfu288/EPM2Mod) by cfu288
 - [fovea](https://github.com/leanderkuehnel0/fovea) by leanderkuehnel0
 - db firmware, the E-M1 III Mod Builder and OMKit, surveyed for feature ideas
 
@@ -161,8 +178,6 @@ Check [Known issues](docs/KNOWN-ISSUES.md) first, then open a GitHub issue. Plea
 
 **Code:** © 2026 ClockworkIdiot, licensed under the [GNU General Public License, version 3](LICENSE). You may use, modify and share it, but if you share a modified version you must publish its source under the same licence.
 
-Credits and licences for work from other projects are in [NOTICE](NOTICE).
-
-The looks' camera tables were fitted using the fit model from [om10mi-mods](https://github.com/Meghnus/om10mi-mods) by Meghnus (CC BY-NC-SA 4.0). The model itself is not included in Asclepius.
+The licence of each part is listed in [NOTICE](NOTICE).
 
 Camera and film names, including Olympus, OM System, PEN, OM-D, Kodak, Fujifilm, Ilford, Rollei and Polaroid, are trademarks of their owners. They are used only to identify products or describe inspiration, and imply no endorsement.

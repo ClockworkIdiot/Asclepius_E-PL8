@@ -17,7 +17,7 @@ Each step reads the file of the one before and adds its feature:
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "v44a"
+VERSION = "v0.2.11a"
 STEPS = [
     ("start", "gen_caves_start", "", "firmware facts, look engine, Contrast on looks"),
     ("v24a", "gen_caves_v24a", "", "toning and colour filter strength"),
@@ -39,6 +39,15 @@ STEPS = [
     ("v40d", "gen_caves_v40d", "", "noise stage with Grain / Halation"),
     ("v43a", "gen_caves_v43a", "", "H/S/L Wheel (also uses v41a)"),
     ("v44a", "gen_caves_v44a", "", "look engine linked, mode checks"),
+    ("v0.2.02a", "gen_caves_v0_2_02", "", "look slot checked against the picture mode, shorter Verbose log"),
+    ("v0.2.03g", "gen_caves_v0_2_03", "", "drive mode Silent"),
+    ("v0.2.03h", "gen_caves_v0_2_03_reset", "", "page Reset/Myset: Reset Picture Modes"),
+    ("v0.2.04c", "gen_caves_v0_2_04", "", "the look's settings on the Super Control Panel"),
+    ("v0.2.05c", "gen_caves_v0_2_05", "", "Halation with a ring, Halation Colour, Fine grain new in every photo"),
+    ("v0.2.06b", "gen_caves_v0_2_06", "", "Silent from 1/10 s to 5 s (assembles gen_caves_v0_2_03 again, with changes)"),
+    ("v0.2.09a", "gen_caves_v0_2_08", "", "version on the Firmware screen, shorter Verbose log"),
+    ("v0.2.10d", "gen_caves_v0_2_10", "", "Custom Menu E > ISO-Auto Min. Shutter"),
+    ("v0.2.11a", "gen_caves_v0_2_11", "", "public version number on the Firmware screen"),
 ]
 __doc__ += "".join("  %-10s %s\n" % (n, t) for n, _, _, t in STEPS)
 

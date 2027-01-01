@@ -81,9 +81,10 @@ v25a = v24a + FILM GRAIN on chosen looks, done by the image processor's own grai
 Route (the E-M5 II Caduceus port's, mapped to the E-PL8 in doc 102): a still taken in a look that has a grain level is
 promoted into the art-filter pipeline (job[12] = 1) at job construction, so that the stock Grainy Film machinery
 allocates its grain tile, queues the grain pass and blends it in. The blend uses OUR combiner (ids 0x71..0x73) instead of
-the stock grain combiner 1, because combiner 1 drops colour (Grainy Film is black and white). Our combiner register values
-are the E-M5 II port's camera-proven combiner 36 (Y = A + B, Cb = A, Cr = A; B = grain minus its mean), with the grain gain
-from GAIN[level]. The picture keeps its own picture-mode word everywhere (request copy hook), so colour, tone and the
+the stock grain combiner 1, because combiner 1 drops colour (Grainy Film is black and white). The arrangement (Y = A + B, Cb = A,
+Cr = A; B = grain minus its mean) was found through the E-M5 II port (its combiner 36). The values are also in the stock E-PL8
+firmware: combiner 29, set up at 0x7dddc717, has the same operation, the same -26 offset and limit and the same picture weights. Different here: the low half of the control word (0x2011, stock 0x0013), the format of input B (0x002a0000 as in
+combiner 1, stock 29 has 0x00150000), both as in the port, and the gain, from GAIN[level] (stock 1024). The picture keeps its own picture-mode word everywhere (request copy hook), so colour, tone and the
 look itself are developed exactly as before.
 
 Sites (stock bytes checked):
@@ -98,7 +99,8 @@ Sites (stock bytes checked):
 LEVEL(d0 = mode word): slot = get(40249) if get(38017) == mode word (the looks' own rule, docs 10/24); level = GTAB[slot-1].
 A real art job never has job[12..13] == 0x0001 (its variant byte job[13] is 1..3), so that value marks our promoted jobs.
 Promotion is refused (no grain, stock picture) unless pool mode (0xa0ac3b0c) is 1, so a pool that is too small can
-never stall a capture (the E-M5 II port's fail-safe). Live view and small/thumbnail jobs are never promoted.
+never stall a capture (learnt from the E-M5 II port). Live view, small and thumbnail jobs and video are never promoted.
+GA was written anew for v0.2.09 (project doc 158): it only decides, and hands the photo to the camera's own art filter path.
 Not in v25a: grain-aware noise filter, user control of the level (build-time table only).
 """
 import json, os, struct
@@ -113,7 +115,7 @@ GF1 = 0x01010068                  # Grainy Film I mode word
 COMB_INIT = 0x7dddc26f            # combiner block defaults, call [d2,d3],8, a0 = block
 ID_GRAIN, EL_GRAIN = 0x84f9, 5   # item 0x2e1 = registry {5 << 16 | 0x84f9}
 ID0 = 0x70                        # our combiner ids 0x71..0x74 (< 128: same path as combiner 1 in 0x7dda8814)
-GAIN = (256, 384, 512, 768)       # light (E-M5 II "Fine"), medium, heavy (E-M5 II "Film"), extra heavy
+GAIN = (256, 384, 512, 768)       # light, medium, heavy, extra heavy: 1/4, 3/8, 1/2, 3/4 of the stock gain 1024 (the E-M5 II port uses 1/4 and 1/2)
 
 SITES = {
     "A": (0x7ddbf38b, "f042a001c805cc5401"),
@@ -125,7 +127,7 @@ SITES = {
     "G": (0x7dddc595, "14a001c205cc3406"),
     "H": (0x7de2026f, "ba08c8335904"),
 }
-A_ART, A_GUARD, A_SKIP = 0x7ddbf394, 0x7ddbf47c, 0x7ddbf4e5
+A_ART, A_SKIP = 0x7ddbf394, 0x7ddbf4e5
 B_RESUME = 0x7ddc0328
 C_HIT, C_NEXT = 0x7ddc3408, 0x7ddc33f5
 D_HASH, D_GRAIN, D_DEF = 0x7ddc2475, 0x7ddc24b6, 0x7ddc27a1
@@ -183,30 +185,68 @@ def string_sha(sid):
     return hashlib.sha256(b"\0\0".join((T[lang][sid][1] or "").encode("utf-16-le") for lang in range(1, 35))).hexdigest()
 
 
+GA_SRC = """
+; ---- GA, at the point where the camera asks whether this is an art filter picture (job[12] == 1). A photo of a look with grain or halation is
+; made to answer yes, and the camera's own art filter path (from 0x7ddbf394) does the rest: it clears its flags, finds no art filter for a plain
+; picture mode and goes on to its own check for small pictures. In: a2 = job + 12, a3 = job, d3 -> job type, (16,sp) -> picture-mode word ----
+GA:     movbu (a2),d0
+        cmp 1,d0
+        beq ga_art                      ; a real art filter
+        mov d3,a0                       ; photos only: 0x1000 yes ; live view, small pictures (0xf0), video (0x2000) and thumbnails (0x1xx) no
+        movhu (a0),d0
+        mov d0,d1
+        and TYPES,d0
+        bne ga_stock
+        and 0xf00,d1
+        cmp 0x100,d1
+        beq ga_stock
+        mov (16,sp),a0                  ; a plain picture mode
+        mov (a0),d0
+        cmp 256,d0
+        bcc ga_stock
+%s        movhu (POOL),d1                 ; without the large picture memory the photo would never be finished: leave it alone
+        cmp 1,d1
+        bne ga_stock
+        mov (16,a3),d1                  ; bit 0x80 = make the blurred copy as well (Soft Focus' own flag): with halation only
+        and 0xffffff7f,d1
+%s        mov d1,(16,a3)
+        mov 1,d0
+        movbu d0,(a2)
+ga_art: jmp ART
+ga_stock: jmp STOCK
+"""
+GRAIN_ONLY = ("        call LEVEL,[d2],8\n        cmp 0,d0\n        beq ga_stock\n", "")
+WITH_HALATION = ("""        add -12,sp                      ; (0,sp) belongs to the calls
+        mov d0,(8,sp)
+        call LEVEL,[d2],8
+        mov d0,(4,sp)
+        mov (8,sp),d0
+        call HLEVEL,[d2],8
+        mov (4,sp),d1
+        add 12,sp
+        or d0,d1                        ; d0 = halation, d1 = either of the two
+        beq ga_stock
+""", """        cmp 0,d0
+        beq ga_put
+        or 0x80,d1
+ga_put:
+""")
+GA_ROOM = 122                         # bytes kept for GA, so that what follows stays in its place
+
+
+def grain_route(a, level_va, hlevel_va=None, types=0x20f0):
+    from mn103asm import TextAsm
+    a.L("GA"); va = a.va + len(a.c)
+    t = TextAsm(va, dict(LEVEL=level_va, HLEVEL=hlevel_va, POOL=POOL_MODE, ART=A_ART, STOCK=A_SKIP, TYPES=types), tight=True)
+    t.text(GA_SRC % (WITH_HALATION if hlevel_va else GRAIN_ONLY)); code = t.done(); assert len(code) <= GA_ROOM, len(code)
+    a.e(*code.ljust(GA_ROOM, b"\xcb"))
+
+
 def build(va0, level_va):
     a = Asm(va0)
     a.L("GAIN"); a.e(*b"".join(struct.pack("<H", g) for g in GAIN))
 
-    # ---- GA (job ctor). a2 = job+12, a3 = job, d3 = job+20 (type), (16,sp) = &job[11952] (mode word) ----
-    a.L("GA")
-    a.e(0xf0, 0x42); a.e(0xa0, 0x01); a.br(0xc9, "ga_1")   # movbu (a2),d0 ; cmp 1,d0 ; bne
-    a.jmp(A_ART)                                           # stock art job
-    a.L("ga_1")
-    a.e(0x5c, 0x10); a.e(0x70)                        # mov (16,sp),a0 ; mov (a0),d0   (mode word)
-    a.e(0xfa, 0xc8, 0x00, 0x01); a.br(0xc6, "ga_skip")      # cmp 256,d0 ; bcc skip   (plain picture modes only)
-    a.e(0xfc, 0xad, *struct.pack("<I", POOL_MODE))         # movhu (POOL_MODE),d1
-    a.e(0xa5, 0x01); a.br(0xc9, "ga_skip")                 # cmp 1,d1 ; bne skip   (fail-safe)
-    a.e(0xf1, 0xec); a.e(0xf0, 0x64); a.e(0xf1, 0xe5)      # mov d3,a0 ; movhu (a0),d1 ; mov d1,a1   (job type)
-    a.e(0xf8, 0xe1, 0xf0); a.br(0xc9, "ga_skip")           # and 240,d1 ; bne skip   (live view / small)
-    a.e(0xf1, 0xd5); a.e(0xfa, 0xe1, 0x00, 0x0f)           # mov a1,d1 ; and 3840,d1
-    a.e(0xfa, 0xc9, 0x00, 0x01); a.br(0xc8, "ga_skip")     # cmp 256,d1 ; beq skip   (thumbnail)
-    a.call(level_va, D2, 8)                                # d0 = level (d0 was the mode word)
-    a.e(0xa0, 0x00); a.br(0xc8, "ga_skip")
-    a.e(0x80, 0x01); a.e(0xf0, 0x52)                  # mov 1,d0 ; movbu d0,(a2)   job[12] = 1
-    a.e(0x9a, 0x10); a.e(0xf1, 0x7e)                  # mov 16,a2 ; add a3,a2      a2 = job+16 (the guard expects it)
-    a.e(0x72); a.imm(0xe0, ~(0x40000 | 0x20000 | 0x80)); a.e(0x62)   # mov (a2),d0 ; and ~0x60080,d0 ; mov d0,(a2)
-    a.jmp(A_GUARD)                                    # stock thumbnail guard (a2 = job+16, d3 = job+20)
-    a.L("ga_skip"); a.jmp(A_SKIP)
+    grain_route(a, level_va)
 
     # ---- GB (request mode copy). a3 = job+12, a1 = REQ ----
     a.L("GB")

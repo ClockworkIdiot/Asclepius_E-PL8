@@ -29,7 +29,7 @@ import gen_caves_v28b as Bm  # noqa: E402
 W.HW = Bm.HW = (967, 916, 860, 700)          # v28c blend weights (combiner 12 path)
 THRESH = (232, 208, 184, 160)
 GAIN = 1024
-ADD_CTRL = 0x00022011                         # grain combiner 36 arrangement: Y = A + B, Cb = A, Cr = A
+ADD_CTRL = 0x00022011                         # the grain arrangement (stock combiner 29's operation): Y = A + B, Cb = A, Cr = A
 
 _blend_rows = W.hal_rows
 

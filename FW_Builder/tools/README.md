@@ -8,3 +8,5 @@ of that file.
 ```
 EPL8_STOCK="<stock firmware file>" python tools/build_caves.py
 ```
+
+`fit_default_looks.py` fits the 15 looks and needs `numpy`.
