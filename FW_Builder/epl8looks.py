@@ -129,7 +129,7 @@ def add(a):
         print(row(mode, r.fits[mode]))
 
     notes = CL.notes(r, mode, name)
-    out = LS.put(dict(ls, licence=LS.LICENCE) if fresh else ls, CL.entry(r, mode, slot, name, os.path.basename(a.lut), raw))
+    out = LS.put(ls, CL.entry(r, mode, slot, name, os.path.basename(a.lut), raw), ls if fresh else E.read_json(DEFAULT, "look set"))
     E.check_look_set(out)
     E.write_checked([(os.path.abspath(a.looks), json.dumps(out, indent=1).encode())])
 

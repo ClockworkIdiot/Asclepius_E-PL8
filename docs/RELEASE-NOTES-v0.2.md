@@ -2,11 +2,11 @@
 
 For the **Olympus PEN E-PL8** with firmware **1.1**.
 
-**Get it:** web builder (coming very soon), see [how to use it](WEB-BUILDER-GUIDE.md), or build on your own computer with the [install guide](INSTALL.md). Read the [disclaimer and first-flash checklist](DISCLAIMER.md) first.
+**Get it:** [web builder](https://clockworkidiot.github.io/Asclepius_GUI/), see [how to use it](WEB-BUILDER-GUIDE.md), or build on your own computer with the [install guide](INSTALL.md). Read the [disclaimer and first-flash checklist](DISCLAIMER.md) first.
 
 ## Highlights
 
-- **Web builder (coming very soon):** make your firmware file in the browser, with your own LUTs. Nothing to install, and nothing leaves your local machine.
+- **[Web builder](https://clockworkidiot.github.io/Asclepius_GUI/):** make your firmware file in the browser, with your own LUTs. Nothing to install, and nothing leaves your local machine.
 - **Silent drive mode:** single photos without the shutter sound.
 - **ISO-Auto Min. Shutter:** choose the slowest shutter speed to use with Auto ISO.
 - Improved Halation simulation.

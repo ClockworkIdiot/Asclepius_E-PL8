@@ -1,6 +1,6 @@
 # How to use the web builder
 
-The web builder (coming very soon) makes your firmware file in the browser. You can keep the 15 looks, change them, and add looks made from your own LUTs. **Nothing to install, and nothing leaves your local machine.** The page reads your files in the browser.
+The [web builder](https://clockworkidiot.github.io/Asclepius_GUI/) makes your firmware file in the browser. You can keep the 15 looks, change them, and add looks made from your own LUTs. **Nothing to install, and nothing leaves your local machine.** The page reads your files in the browser.
 
 Read the [disclaimer and first-flash checklist](DISCLAIMER.md) before you flash anything.
 

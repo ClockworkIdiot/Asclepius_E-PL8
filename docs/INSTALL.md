@@ -4,7 +4,7 @@ For the **Olympus PEN E-PL8** with firmware **1.1** only. Do not use it on any o
 
 Read the [disclaimer and first-flash checklist](DISCLAIMER.md) before you start.
 
-**No Python?** The [web builder](WEB-BUILDER-GUIDE.md) (coming very soon) makes the same files in your browser. Then skip to [Make the restore card first](#3-make-the-restore-card-first).
+**No Python?** The [web builder](WEB-BUILDER-GUIDE.md) makes the same files in your browser. Then skip to [Make the restore card first](#3-make-the-restore-card-first).
 
 ## What you need
 

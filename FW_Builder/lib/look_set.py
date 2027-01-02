@@ -83,12 +83,25 @@ def check_name(name, others):
             raise LookSetError("name used", "there is a look with the name %r already" % l["name"], l["slot"])
 
 
-def put(look_set, look):
-    """a new look set with the look in its slot; a look that was there is replaced. The one given stays as it is"""
+def what_it_is(look):
+    """a look without its name and slot: to recognise a stock look"""
+    return {k: v for k, v in look.items() if k not in ("slot", "name")}
+
+
+def licence(line, looks, stock):
+    """the licence line of a look set with these looks. stock: the set of the default looks. Its own line says that there is nothing else in the set, so it
+    stays only as long as that is true. A line that somebody wrote is kept"""
+    if line is None or (line == stock["licence"] and any(what_it_is(l) not in [what_it_is(s) for s in stock["looks"]] for l in looks)):
+        return LICENCE
+    return line
+
+
+def put(look_set, look, stock):
+    """a new look set with the look in its slot; a look that was there is replaced. The one given stays as it is. stock: as in licence()"""
     before, slot = look_set["looks"], look["slot"]
     after = sorted([l for l in before if l["slot"] != slot] + [look], key=lambda l: l["slot"])
     order = new_order(look_set.get("order"), before, after, slot)
-    out = dict(look_set, licence=look_set.get("licence", LICENCE), looks=after)
+    out = dict(look_set, licence=licence(look_set.get("licence"), after, stock), looks=after)
     out.pop("order", None)
     if order:
         out["order"] = order

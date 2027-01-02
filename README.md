@@ -14,7 +14,7 @@ Asclepius is an unofficial, independent project. It is not affiliated with or en
 
 ## What's new in v0.2
 
-- **Web builder (coming very soon):** make your firmware file in the browser, with your own LUTs. Nothing to install, and nothing leaves your local machine. [How to use it](docs/WEB-BUILDER-GUIDE.md).
+- **[Web builder](https://clockworkidiot.github.io/Asclepius_GUI/):** make your firmware file in the browser, with your own LUTs. Nothing to install, and nothing leaves your local machine. [How to use it](docs/WEB-BUILDER-GUIDE.md).
 - **Silent drive mode:** single photos without the shutter sound.
 - **ISO-Auto Min. Shutter:** choose the slowest shutter speed to use with Auto ISO.
 - Improved Halation simulation.
@@ -24,7 +24,7 @@ Asclepius is an unofficial, independent project. It is not affiliated with or en
 ## Guides
 
 - [Disclaimer and first-flash checklist](docs/DISCLAIMER.md): read this first.
-- [Web builder guide](docs/WEB-BUILDER-GUIDE.md): build in the browser with the web builder (coming very soon).
+- [Web builder guide](docs/WEB-BUILDER-GUIDE.md): build in the browser with the [web builder](https://clockworkidiot.github.io/Asclepius_GUI/).
 - [Install guide](docs/INSTALL.md): flash, go back to the stock firmware, or build with the command line.
 - [User guide](docs/USER-GUIDE.md): Silent, Grain & Halation, ISO-Auto Min. Shutter.
 - [v0.2 release notes](docs/RELEASE-NOTES-v0.2.md) and [all changes](docs/CHANGELOG.md)
