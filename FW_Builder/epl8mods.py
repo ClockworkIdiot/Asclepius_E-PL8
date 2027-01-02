@@ -90,7 +90,7 @@ def read_file(path, what):
 
 def read_json(path, what):
     try: v = json.loads(read_file(path, what).decode("utf-8"))
-    except ValueError as e: die("%s is damaged (%s): %s" % (what, e, path))
+    except (ValueError, RecursionError) as e: die("%s is damaged (%s): %s" % (what, e, path))
     if not isinstance(v, dict): die("%s is damaged (no table inside): %s" % (what, path))
     return v
 
@@ -106,6 +106,10 @@ def check_look_set(ls):
         if not whole(l.get("slot")) or not 1 <= l["slot"] <= 18: bad("slot must be a number from 1 to 18")
         if not whole(l.get("base_mode_word")) or l["base_mode_word"] not in GUI_OF_RAW: bad("base_mode_word must be a number from 1 to 5")
         if not numbers(l.get("matrix"), 9): bad("matrix must be 9 whole numbers")
+        if l.get("icon") and l["icon"] not in ("colour", "mono"): bad("icon must be colour or mono")
+        t = l.get("toning_default", "none")
+        if not isinstance(t, str) or t not in TONING: bad("toning_default must be one of " + ", ".join(TONING))
+        if TONING[t] and l["base_mode_word"] != 5: bad("toning_default needs the Monotone base")
         if "t3" not in l: bad("t3 missing")
         if l["t3"] not in (None, "identity") and not (isinstance(l["t3"], list) and len(l["t3"]) == 3 and all(numbers(c, 9) for c in l["t3"])):
             bad("t3 must be three lists of 9 whole numbers")
@@ -116,6 +120,10 @@ def check_look_set(ls):
             if not (isinstance(st, dict) and isinstance(st.get("sha256"), str) and re.fullmatch("0x[0-9a-fA-F]{8}", str(st.get("epl8_va")))): bad("t2 missing")
     o = ls.get("order")
     if o is not None and not (isinstance(o, list) and all(whole(x) or isinstance(x, str) for x in o)): die("look set: order must be a list of slots and mode names")
+    import epl8_plumbing as PL
+    for k, x in enumerate(o or []):
+        if isinstance(x, str) and x not in PL.STOCK_ITEMS: die("look set: order has an unknown name: %r" % x)
+        if x in o[:k]: die("look set: order has %s twice" % (x if isinstance(x, str) else "slot %d" % x))
 
 
 def same_file(a, b):

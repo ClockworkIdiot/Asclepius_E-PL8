@@ -6,7 +6,7 @@ Read the [disclaimer and first-flash checklist](DISCLAIMER.md) before you flash 
 
 ## What you need
 
-- A computer with a current browser. The page is made for a desktop computer; phones have not been tested.
+- A computer with a current browser. The page has only been tested in Chrome; performance in other browsers may vary. It is made for a desktop computer; phones have not been tested.
 - Your own copy of the **official E-PL8 v1.1 firmware file**. Asclepius does not include, distribute or link to it.
 - For your own looks: 3D LUTs in `.cube` format.
 - To flash: a fully charged battery, an SD card and a card reader.
@@ -102,6 +102,8 @@ The zip holds:
 Unzip it before copying anything to a card.
 
 A build of the 15 standard looks, unchanged and without the reset, is the released v0.2 file. The page says so. A build with your own looks or changes has not been tried on a camera.
+
+Only the 15 standard looks, unchanged, give the SHA-256 in the [install guide](INSTALL.md#2-build) (with the reset, the one under [reset all look settings](INSTALL.md#optional-reset-all-look-settings)). Any other build has its own SHA-256, which the page and `HOW-TO.txt` show.
 
 **Do not share the firmware files.** They contain Olympus software. Share the look set instead, if the licences of the LUTs in it allow that.
 

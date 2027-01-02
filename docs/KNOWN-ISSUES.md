@@ -27,7 +27,7 @@
 
 ## Web builder
 
-- It has only been tested in Chrome and Edge.
+- It has only been tested in Chrome. Performance in other browsers may vary.
 
 ## Diagnostic Log
 
